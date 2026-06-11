@@ -1,0 +1,420 @@
+{
+    "title":  "Painel de Resultados de Testes",
+    "updated_at":  "2026-06-11T11:16:42-03:00",
+    "notes":  [
+                  "Import automatico k6 concluido para cenario C2.",
+                  "Objetivo: consolidar baseline do monolito para comparacao futura com microservicos.",
+                  "Campos de microservicos estao prontos para preenchimento incremental, mantendo o mesmo schema.",
+                  "Metrica C0 (monolito) foi extraida dos resultados consolidados da monografia e dos testes executados nesta sessao."
+              ],
+    "summary":  [
+                    {
+                        "label":  "Status Testes Funcionais",
+                        "monolith":  "PASS (4/4)",
+                        "microservices":  "N/D"
+                    },
+                    {
+                        "label":  "Latencia p95 (C0)",
+                        "monolith":  "53,65 ms",
+                        "microservices":  "18,56 ms"
+                    },
+                    {
+                        "label":  "Throughput (C0)",
+                        "monolith":  "43,13 req/s",
+                        "microservices":  "47,17 req/s"
+                    },
+                    {
+                        "label":  "Taxa de Erro HTTP (C0)",
+                        "monolith":  "0%",
+                        "microservices":  "0%"
+                    },
+                    {
+                        "label":  "CPU Media (containers)",
+                        "monolith":  "96,3%",
+                        "microservices":  "154,3%"
+                    },
+                    {
+                        "label":  "RAM Media (containers)",
+                        "monolith":  "176,7 MB",
+                        "microservices":  "2572,3 MB"
+                    }
+                ],
+    "tables":  [
+                   {
+                       "title":  "1) Testes Funcionais Automatizados (Django)",
+                       "rows":  [
+                                    {
+                                        "metric":  "Total de testes executados",
+                                        "unit":  "tests",
+                                        "monolith":  4,
+                                        "microservices":  null,
+                                        "notes":  "Suite catalog + orders"
+                                    },
+                                    {
+                                        "metric":  "Testes aprovados",
+                                        "unit":  "tests",
+                                        "monolith":  4,
+                                        "microservices":  null,
+                                        "notes":  "100% de aprovacao"
+                                    },
+                                    {
+                                        "metric":  "Testes com falha",
+                                        "unit":  "tests",
+                                        "monolith":  0,
+                                        "microservices":  null,
+                                        "notes":  "-"
+                                    },
+                                    {
+                                        "metric":  "Erros de execucao",
+                                        "unit":  "tests",
+                                        "monolith":  0,
+                                        "microservices":  null,
+                                        "notes":  "-"
+                                    },
+                                    {
+                                        "metric":  "Duracao da suite",
+                                        "unit":  "s",
+                                        "monolith":  0.505,
+                                        "microservices":  null,
+                                        "notes":  "Execucao docker compose"
+                                    }
+                                ]
+                   },
+                   {
+                       "title":  "2) Carga HTTP - Cenario C2 (k6)",
+                       "rows":  [
+                                    {
+                                        "metric":  "Usuarios virtuais (VUs)",
+                                        "unit":  "vus",
+                                        "monolith":  10,
+                                        "microservices":  10,
+                                        "notes":  "Configuracao C0"
+                                    },
+                                    {
+                                        "metric":  "Duracao do teste",
+                                        "unit":  "s",
+                                        "monolith":  60,
+                                        "microservices":  60,
+                                        "notes":  "Configuracao C0"
+                                    },
+                                    {
+                                        "metric":  "Requisicoes totais",
+                                        "unit":  "req",
+                                        "monolith":  2597,
+                                        "microservices":  2839,
+                                        "notes":  "Amostra valida"
+                                    },
+                                    {
+                                        "metric":  "Throughput",
+                                        "unit":  "req/s",
+                                        "monolith":  43.13,
+                                        "microservices":  47.17,
+                                        "notes":  "http_reqs/duracao"
+                                    },
+                                    {
+                                        "metric":  "Latencia media",
+                                        "unit":  "ms",
+                                        "monolith":  30.94,
+                                        "microservices":  11.21,
+                                        "notes":  "http_req_duration avg"
+                                    },
+                                    {
+                                        "metric":  "Latencia p95",
+                                        "unit":  "ms",
+                                        "monolith":  53.65,
+                                        "microservices":  18.56,
+                                        "notes":  "Metrica principal de comparacao"
+                                    },
+                                    {
+                                        "metric":  "Taxa de erro HTTP",
+                                        "unit":  "%",
+                                        "monolith":  0,
+                                        "microservices":  0,
+                                        "notes":  "http_req_failed"
+                                    },
+                                    {
+                                        "metric":  "Checks funcionais bem-sucedidos",
+                                        "unit":  "%",
+                                        "monolith":  100,
+                                        "microservices":  100,
+                                        "notes":  "GET products/categories/orders"
+                                    },
+                                    {
+                                        "metric":  "Dados recebidos totais",
+                                        "unit":  "kB",
+                                        "monolith":  7383.16,
+                                        "microservices":  7961.36,
+                                        "notes":  "Resposta paginada"
+                                    },
+                                    {
+                                        "metric":  "CPU media (todos containers)",
+                                        "unit":  "%",
+                                        "monolith":  96.3,
+                                        "microservices":  154.3,
+                                        "notes":  "Soma CPU de todos os containers da arquitetura; coletado via docker stats"
+                                    },
+                                    {
+                                        "metric":  "CPU maxima (todos containers)",
+                                        "unit":  "%",
+                                        "monolith":  125.9,
+                                        "microservices":  200.9,
+                                        "notes":  "Pico de CPU durante o teste"
+                                    },
+                                    {
+                                        "metric":  "RAM media (todos containers)",
+                                        "unit":  "MB",
+                                        "monolith":  176.7,
+                                        "microservices":  2572.3,
+                                        "notes":  "Soma RAM de todos os containers da arquitetura; coletado via docker stats"
+                                    },
+                                    {
+                                        "metric":  "RAM maxima (todos containers)",
+                                        "unit":  "MB",
+                                        "monolith":  180.9,
+                                        "microservices":  2578.5,
+                                        "notes":  "Pico de RAM durante o teste"
+                                    },
+                                    {
+                                        "metric":  "CPU media (servicos negocio)",
+                                        "unit":  "%",
+                                        "monolith":  null,
+                                        "microservices":  150.2,
+                                        "notes":  "Apenas catalog-service, order-service, api-gateway e bancos; exclui Kafka/Prometheus/Grafana/Jaeger"
+                                    },
+                                    {
+                                        "metric":  "CPU maxima (servicos negocio)",
+                                        "unit":  "%",
+                                        "monolith":  null,
+                                        "microservices":  199.8,
+                                        "notes":  "Pico de CPU nos servicos de negocio"
+                                    },
+                                    {
+                                        "metric":  "RAM media (servicos negocio)",
+                                        "unit":  "MB",
+                                        "monolith":  null,
+                                        "microservices":  1903,
+                                        "notes":  "Apenas catalog-service, order-service, api-gateway e bancos; exclui observabilidade"
+                                    },
+                                    {
+                                        "metric":  "RAM maxima (servicos negocio)",
+                                        "unit":  "MB",
+                                        "monolith":  null,
+                                        "microservices":  1909.3,
+                                        "notes":  "Pico de RAM nos servicos de negocio"
+                                    }
+                                ]
+                   },
+                   {
+                       "title":  "3) Confiabilidade e Qualidade Metodologica",
+                       "rows":  [
+                                    {
+                                        "metric":  "Threshold p95 \u003c 800ms",
+                                        "unit":  "status",
+                                        "monolith":  "PASS",
+                                        "microservices":  "PASS",
+                                        "notes":  "29.14ms \u003c\u003c 800ms"
+                                    },
+                                    {
+                                        "metric":  "Threshold http_req_failed \u003c 1%",
+                                        "unit":  "status",
+                                        "monolith":  "PASS",
+                                        "microservices":  "PASS",
+                                        "notes":  "0.00%"
+                                    },
+                                    {
+                                        "metric":  "Contratos HTTP equivalentes",
+                                        "unit":  "status",
+                                        "monolith":  "PASS",
+                                        "microservices":  "PENDENTE",
+                                        "notes":  "Payload de pedidos corrigido no script k6"
+                                    },
+                                    {
+                                        "metric":  "Execucao valida (http_reqs \u003e 0)",
+                                        "unit":  "status",
+                                        "monolith":  "PASS",
+                                        "microservices":  "PASS",
+                                        "notes":  "Regra metodologica da monografia"
+                                    }
+                                ]
+                   },
+                   {
+                       "title":  "4) Metadados de Ambiente e Reprodutibilidade",
+                       "rows":  [
+                                    {
+                                        "metric":  "Banco de dados",
+                                        "unit":  "texto",
+                                        "monolith":  "PostgreSQL 16",
+                                        "microservices":  "PostgreSQL 16 (catalog-db + order-db)",
+                                        "notes":  "Docker Compose"
+                                    },
+                                    {
+                                        "metric":  "Aplicacao",
+                                        "unit":  "texto",
+                                        "monolith":  "Django + DRF",
+                                        "microservices":  "Java 21 + Spring Boot 3.x",
+                                        "notes":  "Monolito modular vs microsservicos"
+                                    },
+                                    {
+                                        "metric":  "Base de dados sintetica",
+                                        "unit":  "texto",
+                                        "monolith":  "10k produtos; ate 10k pedidos",
+                                        "microservices":  "10k produtos; 100 categorias (seed catalog-service)",
+                                        "notes":  "Seed do projeto"
+                                    },
+                                    {
+                                        "metric":  "Paginacao API",
+                                        "unit":  "itens/pagina",
+                                        "monolith":  20,
+                                        "microservices":  20,
+                                        "notes":  "Essencial para comparabilidade"
+                                    }
+                                ]
+                   }
+               ],
+    "runs":  [
+                 {
+                     "id":  "run-k6-c2-microservices-20260611111642",
+                     "architecture":  "microservices",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T11:16:42-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       "C:\\Users\\Samantha\\Documents\\code\\BCC393\\MONOGRAFIA-2026-entrega\\2026-1-codigo\\monolito_django_postgres_full\\docs\\k6_micro_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-monolith-20260611111642",
+                     "architecture":  "monolith",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T11:16:42-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       "C:\\Users\\Samantha\\Documents\\code\\BCC393\\MONOGRAFIA-2026-entrega\\2026-1-codigo\\monolito_django_postgres_full\\docs\\k6_monolith_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-microservices-20260611105932",
+                     "architecture":  "microservices",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T10:59:32-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       ".\\docs\\k6_micro_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-monolith-20260611105932",
+                     "architecture":  "monolith",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T10:59:32-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       ".\\docs\\k6_monolith_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-microservices-20260611105806",
+                     "architecture":  "microservices",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T10:58:06-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       "C:\\Users\\Samantha\\Documents\\code\\BCC393\\MONOGRAFIA-2026-entrega\\2026-1-codigo\\monolito_django_postgres_full\\docs\\k6_micro_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-monolith-20260611105806",
+                     "architecture":  "monolith",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T10:58:06-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       "C:\\Users\\Samantha\\Documents\\code\\BCC393\\MONOGRAFIA-2026-entrega\\2026-1-codigo\\monolito_django_postgres_full\\docs\\k6_monolith_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-microservices-20260611105258",
+                     "architecture":  "microservices",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T10:52:58-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       ".\\docs\\k6_micro_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-monolith-20260611105258",
+                     "architecture":  "monolith",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T10:52:58-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       ".\\docs\\k6_monolith_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-microservices-20260611104923",
+                     "architecture":  "microservices",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T10:49:23-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "FAIL",
+                     "artifacts":  [
+                                       ".\\docs\\k6_micro_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c2-monolith-20260611104923",
+                     "architecture":  "monolith",
+                     "type":  "load",
+                     "timestamp":  "2026-06-11T10:49:23-03:00",
+                     "source":  "k6 summary import (scenario C2)",
+                     "status":  "FAIL",
+                     "artifacts":  [
+                                       ".\\docs\\k6_monolith_C2.json",
+                                       "loadtest_k6.js"
+                                   ]
+                 },
+                 {
+                     "id":  "run-functional-2026-04-11-01",
+                     "architecture":  "monolith",
+                     "type":  "functional",
+                     "timestamp":  "2026-04-11T23:53:00-03:00",
+                     "source":  "docker compose exec -T web python app/manage.py test catalog orders -v 2",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       "app/catalog/tests.py",
+                                       "app/orders/tests.py"
+                                   ]
+                 },
+                 {
+                     "id":  "run-k6-c0-monolith-baseline",
+                     "architecture":  "monolith",
+                     "type":  "load",
+                     "timestamp":  "2026-04-11T20:00:00-03:00",
+                     "source":  "k6 C0 (1 VU, 5s), consolidado na monografia",
+                     "status":  "PASS",
+                     "artifacts":  [
+                                       "Monografia_2_MicroserviÃƒÂ§os_2026_Final.pdf",
+                                       "loadtest_k6.js"
+                                   ]
+                 }
+             ]
+}

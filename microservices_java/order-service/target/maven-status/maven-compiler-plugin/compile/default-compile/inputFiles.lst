@@ -1,0 +1,14 @@
+/workspace/src/main/java/com/example/orders/OrderServiceApplication.java
+/workspace/src/main/java/com/example/orders/client/CatalogClient.java
+/workspace/src/main/java/com/example/orders/dto/CreateOrderRequest.java
+/workspace/src/main/java/com/example/orders/dto/ProductDTO.java
+/workspace/src/main/java/com/example/orders/events/OrderCreatedEvent.java
+/workspace/src/main/java/com/example/orders/events/OrderStatusEvent.java
+/workspace/src/main/java/com/example/orders/kafka/KafkaConfig.java
+/workspace/src/main/java/com/example/orders/kafka/OrderStatusListener.java
+/workspace/src/main/java/com/example/orders/model/Order.java
+/workspace/src/main/java/com/example/orders/model/OrderItem.java
+/workspace/src/main/java/com/example/orders/repo/OrderRepository.java
+/workspace/src/main/java/com/example/orders/security/SecurityConfig.java
+/workspace/src/main/java/com/example/orders/service/OrderService.java
+/workspace/src/main/java/com/example/orders/web/OrderController.java

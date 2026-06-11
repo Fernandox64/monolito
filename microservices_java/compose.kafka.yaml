@@ -1,0 +1,9 @@
+services:
+  kafka:  # mantém o nome "kafka" para não mudar NADA nos serviços Java
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.4
+    ports: ["9092:9092", "9644:9644"]
+    command: >
+      redpanda start
+      --overprovisioned --smp 1 --memory 512M --node-id 0 --check=false
+      --kafka-addr PLAINTEXT://0.0.0.0:9092
+      --advertise-kafka-addr PLAINTEXT://kafka:9092

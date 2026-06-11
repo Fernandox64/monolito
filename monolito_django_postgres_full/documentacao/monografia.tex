@@ -1,0 +1,1142 @@
+  \documentclass[a4paper,12pt]{article}
+
+  % Overleaf single-file build generated automatically from BCC393 + included chapters.
+  % Note: keep image files from ./img when uploading to Overleaf.
+  \bibliographystyle{plain}
+
+  \usepackage[usenames]{color}
+  \usepackage{geometry}
+  \usepackage{url}
+  \usepackage{amsmath}
+  \usepackage[brazilian]{babel}
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{verbatim}
+  \usepackage[export]{adjustbox}
+  \usepackage{graphicx,wrapfig,lipsum}
+  \usepackage{booktabs}
+  \usepackage{longtable}
+  \usepackage{hyperref}
+  \usepackage{array}
+  \usepackage{tabularx}
+  \usepackage{float}
+  \renewcommand{\tabularxcolumn}[1]{m{#1}}
+  \usepackage{caption} 
+  \usepackage{placeins}
+  \usepackage{multirow}
+  \usepackage{makecell}
+  \usepackage{ragged2e}
+  \newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}} 
+  \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X} 
+
+  \geometry{a4paper,left=3cm,right=2.5cm,top=3cm,bottom=2.5cm}
+  \pagenumbering{arabic}
+  \hyphenation{e-com-mer-ce head-less com-po-sa-ble Mono-li-to Woo-Com-mer-ce Ma-gen-to mi-cro-ser-vi-ços}
+  \sloppy
+  \newcommand{\fonte}[1]{\par\small\textit{Fonte: #1}}
+
+  \begin{document}
+  %-----------------CAPA--------------------------------------------
+  \begin{titlepage}
+    \vfill
+    \begin{center}\begin{large}Universidade Federal de Ouro Preto - UFOP\end{large}\end{center}
+    \begin{center}\begin{large}Instituto de Ciências Exatas e Biológicas - ICEB\end{large}\end{center}
+    \begin{center}\begin{large}Departamento de Computação - DECOM\end{large}\end{center}
+    \vfill
+    \begin{center}
+      \begin{Large}
+        Desenvolvimento de uma plataforma e-commerce\\
+        \vspace{0.4cm}
+        \normalsize\textit{Arquiteturas Monolíticas vs. Microsserviços para E-commerce}
+      \end{Large}
+    \end{center}
+    \vfill
+    \begin{center}\begin{large}Fernando Martins Rodrigues da Silva\\Matrícula: 20.2.1147\end{large}\end{center}
+    \begin{center}\begin{large}Orientador: Prof. Dr. Carlos Frederico M C Cavalcanti\end{large}\end{center}
+    \vfill
+    \begin{center}\begin{large}Ouro Preto \\ \today \end{large}\end{center}
+  \clearpage
+
+  %--------------------Folha de Rosto------------------
+  \thispagestyle{empty}
+  \vfill	
+  \begin{center}\begin{large}Universidade Federal de Ouro Preto - UFOP\end{large}\end{center}
+  \begin{center}\begin{large}Instituto de Ciências Exatas e Biológicas - ICEB\end{large}\end{center}
+  \begin{center}\begin{large}Departamento de Computação - DECOM\end{large}\end{center}
+  \vfill
+  \begin{center}
+    \begin{Large}
+      Desenvolvimento de uma plataforma e-commerce\\
+      \vspace{0.4cm}
+      \normalsize\textit{monolítico vs Headless/Composable e a conexão com CMS na criação de loja virtual}
+    \end{Large}
+  \end{center}
+  \vfill
+  \hspace{\stretch{1}
+  \begin{minipage}{0.55\textwidth}
+  Proposta de monografia apresentada ao curso de Bacharelado em Ciência da Computação, Universidade Federal de Ouro Preto, como requisito parcial para a conclusão da disciplina Monografia 2 (BCC393).
+  \end{minipage}
+  }\par
+  \vfill
+  \begin{center}\begin{large}Fernando Martins Rodrigues da Silva\\Matrícula: 20.2.1147\end{large}\end{center}
+  \begin{center}\begin{large}Orientador: Prof. Dr. Carlos Frederico M C Cavalcanti\end{large}\end{center}
+  \vfill
+  \begin{center}\begin{large}Ouro Preto \\ \today \end{large}\end{center}
+  \clearpage	
+  \end{titlepage}
+
+  %------------------------------Sumario-----------------------------------------	
+  \newpage
+  \thispagestyle{empty}
+  \tableofcontents
+  \newpage
+  \thispagestyle{empty}
+  \listoffigures
+  \thispagestyle{empty}
+  \listoftables
+  \thispagestyle{empty}
+
+  %---------------------Resumo--------------------------
+
+  \section*{Resumo}
+  A escolha da arquitetura de software no desenvolvimento de aplicações de e-commerce impacta escalabilidade, custos e capacidade de adaptação a demandas em tempo real. Nesse cenário, as abordagens monolítica e de microsserviços representam paradigmas distintos de organização de sistemas. A primeira centraliza funcionalidades em uma aplicação integrada, geralmente com menor custo, maior eficiência e maior rapidez de desenvolvimento. Por outro lado, os microsserviços decompõem as funcionalidades em serviços independentes, resultando em maior escalabilidade, autonomia de equipes, resiliência e evolução independente dos domínios.
+  Este trabalho compara de forma sistemática as arquiteturas monolítica e de microsserviços em aplicações de e-commerce e sistemas web correlatos. Nos testes experimentais (cenário C2: 10 VUs por 60 s), ambos os protótipos operaram com taxa de erro nula e verificações funcionais 100\% bem-sucedidas. O protótipo em microsserviços apresentou latência p95 de 18{,}56 ms e \emph{throughput} de 47{,}17 req/s, contra 53{,}65 ms e 43{,}13 req/s do monólito --- desempenho de latência cerca de 2{,}9 vezes melhor. Em contrapartida, o monólito utilizou apenas 176{,}7 MB de RAM (soma dos contêineres), enquanto os microsserviços demandaram 2.572{,}3 MB --- aproximadamente 14{,}5 vezes mais. O consumo de CPU somado também foi superior nos microsserviços (154{,}3\% versus 96{,}3\%). Em síntese, os resultados indicam que a diferença de latência entre as abordagens, embora mensurável, foi acompanhada de custo de recursos computacionais substancialmente maior nos microsserviços, corroborando a hipótese de que, no porte avaliado, o ganho bruto de desempenho não justifica sozinho a adoção de uma arquitetura distribuída.
+
+
+  \noindent\textbf{Palavras-chave:} e-commerce; arquitetura de software; monolítico; microsserviços; migração; custo; desempenho; escalabilidade.
+
+  %---------------------Introdução------------------
+
+  % ===== Inlined from introdução.tex =====
+  \section{Introdução}
+
+  O economista Fritz Machlup foi um dos primeiros a analisar o conhecimento como recurso econômico, contribuindo para o conceito de sociedade da informação. Em seus estudos, o autor indica que aproximadamente 29\% do produto interno bruto (PIB) dos Estados Unidos, em 1959, estava associado a setores intensivos em conhecimento, como educação e pesquisa.
+
+  Nesse contexto, o avanço das Tecnologias da Informação e Comunicação (TIC) ao longo do último século foi determinante para consolidar uma sociedade orientada por informação e conhecimento. Nesse cenário, o comércio eletrônico (CE), também chamado de e-commerce, comércio virtual ou venda não presencial, representa um modelo de transação comercial (com ou sem fins lucrativos) realizado por meios eletrônicos. Essa modalidade ganhou relevância econômica e passou a ocupar posição estratégica em iniciativas de inovação e expansão de mercados.
+
+  O CE pode ser definido como um conjunto de atividades comerciais realizadas pela internet, com o objetivo de fortalecer o relacionamento entre empresas e clientes, divulgar produtos, facilitar transações e ampliar a qualidade dos serviços \cite{zhu2004complementarity}. Assim, o uso de tecnologias web para ampliar e qualificar o acesso ao cliente tornou-se elemento central de CE em organizações de diferentes portes.
+
+  Existem diferentes modelos de negócio em e-commerce, apresentados na Tabela~\ref{tab:tipos-ecommerce}.
+
+  \begin{table}[H]
+  \centering
+  \caption{Tipos de comércio eletrônico}
+  \label{tab:tipos-ecommerce}
+  \small
+  \renewcommand{\arraystretch}{1.1}
+  \setlength{\tabcolsep}{4pt}
+
+  \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}m{0.30\textwidth}|>{\centering\arraybackslash}X|}
+  \hline
+  \textbf{Tipo} & \textbf{Descrição} \\ \hline
+  Business to Business (B2B) & É um modelo de negócios em que a transação ocorre entre organizações, e não com o consumidor final. Trata-se de um arranjo comercial orientado às empresas, no qual produtos e serviços são adquiridos para operação, revenda, transformação ou suporte a processos internos. \\ \hline
+  Consumer to Business (C2B) & Modelo de negócio em que o consumidor oferece valor à empresa (serviços, conteúdo, dados ou demanda), e as empresas contratam, remuneram ou competem para atendê-lo. \\ \hline
+  Consumer to Consumer (C2C) & É um modelo de negócios em que um consumidor vende produtos ou serviços para outro consumidor. \\ \hline
+  Government to Consumer (G2C) & O governo oferece serviços aos cidadãos por meio do comércio eletrônico, podendo também realizar negócios com outros governos ou empresas. \\ \hline
+  Collaborative Commerce (c-commerce) & Comércio cooperativo em que parceiros de negócio colaboram por via eletrônica. \\ \hline
+  Mobile Commerce (m-commerce) & Comércio móvel realizado em ambiente sem fio, via telefone celular. \\ \hline
+  \end{tabularx}
+  \fonte{Turban, McLean e Wetherbe (2004).}
+  \end{table}
+
+  Os fundamentos do CE baseiam-se em segurança da informação, criptografia, sistemas monetários e pagamentos eletrônicos \cite{laurindo2001papel}. Além desses elementos, o CE também abrange pesquisa de mercado, marketing, publicidade, negociação, vendas e suporte ao cliente. Do ponto de vista organizacional, envolve a gestão de informações eletrônicas armazenadas pelas empresas. No setor financeiro, por exemplo, esses dados incluem cadastros de clientes e registros de transações monetárias de alto valor.
+
+  Apesar da expansão do comércio eletrônico, parte dos consumidores ainda percebe o ambiente digital como suscetível a fraudes e exposição indevida de dados \cite{linck2006security,wongtschowski2005segurancca}. Essa percepção afeta diretamente a confiança e pode reduzir a intenção de compra. Nesse sentido, torna-se necessário desenvolver estudos e soluções tecnológicas que reforcem mecanismos de segurança e contribuam para ampliar a confiabilidade das operações em CE.
+  %------------------ incremento de MONOLITO vs MICORSERVIÇOS
+  Por sua vez, a consolidação do CE e de serviços web intensificou o interesse por decisões arquiteturais que equilibrem custo, eficiência e velocidade de entrega com demanda e escalabilidade. A escolha entre arquitetura monolítica e arquitetura em microsserviços impacta diretamente a experiência do usuário, a resiliência, a observabilidade e o custo total de propriedade. Diante disso, este trabalho compara essas duas abordagens em cenários representativos de e-commerce e sistemas web.
+
+  %------------ OBJETIVOS -GERAL
+  \subsection*{Contribuição deste trabalho}
+  Este trabalho contribui para a literatura ao estabelecer um quadro analítico com critérios objetivos de comparação entre arquiteturas monolítica e de microsserviços, contemplando métricas de experiência do usuário, desempenho, confiabilidade e custo total de propriedade. Além disso, apresenta um desenho experimental replicável e sistematiza os principais \emph{trade-offs} observáveis em ambiente real. A análise destaca, de um lado, a eficiência operacional, menor complexidade e rapidez de entrega do monólito; de outro, os ganhos de escalabilidade e evolução independente dos microsserviços.
+
+  \section{Objetivos}
+  \subsection{Objetivo geral}
+  Este trabalho tem como objetivo implementar dois protótipos de plataforma de comércio eletrônico (um monolítico e outro baseado em microsserviços) e compará-los de forma experimental. A comparação considera, no caso do monólito, custo, eficiência e rapidez de desenvolvimento e, no caso dos microsserviços, escalabilidade e resiliência, com base em métricas de desempenho, confiabilidade e custo total de propriedade.
+
+  \subsection{Objetivos específicos}
+  \begin{itemize}
+    \item Definir requisitos funcionais (cadastro/login, catálogo de recargas, meios de pagamento, comprovantes) e não funcionais (segurança, disponibilidade, performance, observabilidade, conformidade LGPD).
+    \item Projetar um Monolítico modular (MVP) e um recorte de microsserviços (pagamentos, pedidos, usuários, auditoria/logs).
+    \item Elaborar um plano de migração guiado por métricas e por limites de acoplamento entre domínios.
+    \item Medir tempo de resposta, taxa de erro e throughput sob carga, além de esforço de deploy e de manutenção.
+    \item Discutir custos operacionais e riscos (transações distribuídas, consistência, complexidade de operação).
+  \end{itemize}
+
+  %---------------------Arquiteturas e CMS--------------------------
+  \section{Arquiteturas: Monolítico e Microsserviços e o papel do Sistema de Gerenciamento de Conteúdo (SGC)}
+  \subsection{Definições básicas}
+  A arquitetura de sistemas de software evoluiu em resposta ao rápido desenvolvimento da indústria, passando de modelos monolíticos para estruturas em camadas (como MVC) e, posteriormente, para abordagens orientadas a serviços (SOA). A arquitetura monolítica encapsula funcionalidades em uma única aplicação executada em um único processo e, historicamente, foi predominante pela simplicidade de implementação e implantação. Entretanto, conforme o sistema cresce, surgem limitações como alto acoplamento, maior dificuldade de manutenção, ciclos de compilação mais longos e aumento do esforço de coordenação entre equipes.
+
+  Com o objetivo de mitigar esses desafios, consolidou-se a arquitetura de microsserviços, que decompõe aplicações complexas em serviços menores e implantáveis de forma independente. Cada serviço concentra uma capacidade de negócio específica, seguindo o princípio da responsabilidade única. Entre as vantagens frequentemente apontadas estão manutenibilidade, escalabilidade, automação de implantação e flexibilidade tecnológica. Por outro lado, a definição de fronteiras de serviço continua sendo um desafio, pois depende da complexidade de domínio, dos custos de comunicação entre serviços e da estrutura das equipes.
+
+  No contexto da experiência digital e do conteúdo, o Sistema de Gerenciamento de Conteúdo (SGC) exerce papel central. O SGC é responsável por criar, organizar e publicar conteúdo da loja, como páginas institucionais, vitrines e descrições de produtos. A forma de integração entre SGC e arquitetura de software afeta diretamente operação, escalabilidade e capacidade de evolução da plataforma.
+
+  \subsection{Papel do SGC em cada abordagem}
+  No modelo de SGC acoplado, comum em arquiteturas monolíticas, gestão de conteúdo, vitrine e páginas estáticas permanecem no mesmo sistema e, em geral, no mesmo ciclo de desenvolvimento e implantação. Essa configuração reduz a complexidade inicial por concentrar ferramentas e fluxos em um único ambiente. Em contrapartida, aumenta o acoplamento entre conteúdo e apresentação, além de ampliar a dependência de temas e \emph{plugins}, o que pode restringir flexibilidade e dificultar evoluções estruturais.
+
+  No modelo de SGC \emph{headless}, associado a abordagens \emph{composable}, o conteúdo é gerenciado de forma desacoplada da interface e disponibilizado por APIs, permitindo reutilização em múltiplos canais (web, aplicativo móvel etc.). Esse desacoplamento favorece autonomia de equipes, experimentação no front-end e escalabilidade por componente. Contudo, exige maior maturidade de engenharia em \emph{build/deploy}, estratégias de \emph{cache} em \emph{edge} e mecanismos robustos de invalidação orientados a eventos.
+
+  A Tabela~\ref{tab:comparacao-arquiteturas} apresenta o \emph{trade-off} clássico entre facilidade de operação e capacidade de evolução sistêmica nas abordagens monolítica e de microsserviços. No monólito, observa-se maior acoplamento estrutural, concentração funcional em um único artefato de \emph{deploy} e predominância de transações locais (ACID), com ganhos de previsibilidade operacional e menor sobrecarga inicial de DevOps. Em microsserviços, observa-se decomposição por domínio, integração por contratos de API e separação da camada de experiência, viabilizando escalabilidade e evolução independente. Essa opção, entretanto, desloca a complexidade para plataforma e operação, exigindo maior maturidade em observabilidade distribuída, segurança entre serviços, estratégias avançadas de \emph{cache} e múltiplos pipelines.
+
+  %------------- QUADRO COMPARATIVO
+  \begin{table}[H]
+  \centering
+  \caption{Comparação entre arquiteturas de e-commerce}
+  \label{tab:comparacao-arquiteturas}
+  \small
+  \renewcommand{\arraystretch}{1.1}
+  \setlength{\tabcolsep}{4pt}
+
+  \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}m{0.20\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+  \hline
+  \textbf{Aspecto} & \textbf{Monolítico + CMS acoplado} & \textbf{Microsserviços/Composable + CMS headless} \\ \hline
+  Acoplamento & Alto (tudo no mesmo app) & Baixo (contratos por API) \\ \hline
+  UI & Templates server-side & Front(s) separados (SSR/SPA) \\ \hline
+  Conteúdo & Admin único; temas/plugins & Editor headless; schemas e webhooks \\ \hline
+  Checkout & Sessão/ACID locais & Webhooks assíncronos, idempotência e fila/DLQ \\ \hline
+  Cache & Proxy reverso simples & Edge caching e invalidação por evento \\ \hline
+  Observabilidade & Logs/métricas centralizadas & Tracing distribuído (correlação entre serviços) \\ \hline
+  Segurança & Hardening do único app & mTLS entre serviços; secret management \\ \hline
+  DevOps & 1--2 pipelines & Vários pipelines; versionamento de contratos \\ \hline
+  Escala & Escala tudo junto & Escala por domínio/serviço \\ \hline
+  Time-to-market & Rápido para MVP & Rápido para novos canais/experiências \\ \hline
+  \end{tabularx}
+  \end{table}
+
+  % ===== End inlined introdução.tex =====            % insere metodologia.tex
+  % \includeonly{introdução}      % compila só esse capítulo, se quiser
+
+
+  %---------------------Metodologia (revisada)--------------------------
+  % ===== Inlined from metodologia.tex =====
+  \section{Metodologia}
+  \subsection{Classificação da pesquisa}
+
+
+
+  %-------------- mono 1 mais mono 2
+
+  A pesquisa científica, de acordo com \cite{gil2002elaborar}, pode ser definida como um procedimento racional e sistemático voltado a responder problemas propostos. Ela se torna necessária quando não há informação suficiente para responder ao problema, ou quando as informações disponíveis estão desorganizadas a ponto de não permitirem análise adequada.
+
+  Dessa forma, uma pesquisa científica pode ser classificada quanto a:
+  \begin{itemize}
+  \item Abordagem: qualitativa ou quantitativa;
+  \item Natureza: básica ou aplicada;
+  \item Objetivos: exploratória, descritiva ou explicativa;
+  \item Procedimentos: experimental, bibliográfica, documental, de campo, ex-post-facto, levantamento, survey, estudo de caso, pesquisa participante, pesquisa-ação, etnográfica ou etnometodológica.
+  \end{itemize}
+
+  Quanto à abordagem, a pesquisa qualitativa busca representar resultados por meio da descrição, compreensão e explicação dos fenômenos estudados \cite{gerhardt2009metodos}. Já a pesquisa quantitativa trabalha com representação numérica, utilizando métodos estatísticos para tratamento dos dados e redução de distorções analíticas. Neste trabalho, a abordagem é quali-quantitativa, pois combina análise qualitativa do contexto de e-commerce e de suas arquiteturas com avaliação quantitativa de indicadores técnicos e operacionais.
+
+  Quanto à natureza, a pesquisa pode ser básica ou aplicada. A pesquisa aplicada tem foco na solução de problemas específicos, enquanto a básica prioriza a produção de conhecimento sem aplicação imediata \cite{ganga2012trabalho}. Assim, este estudo é classificado como pesquisa aplicada, pois analisa alternativas de arquitetura com potencial de melhoria prática em segurança, confiabilidade e operação de plataformas de e-commerce.
+
+  Quanto aos objetivos, a pesquisa pode ser exploratória, descritiva ou explicativa. A pesquisa exploratória busca maior familiaridade com o problema e construção de hipóteses; a descritiva caracteriza fenômenos e contextos; e a explicativa busca interpretar relações de causa e efeito \cite{gerhardt2009metodos,marconi2003fundamentos}. Este trabalho tem predominância descritiva, pois descreve e compara características das abordagens arquiteturais, apoiando-se em evidências experimentais.
+
+  Quanto aos procedimentos, o estudo é classificado como estudo de caso, por analisar de forma aprofundada um objeto específico \cite{gil2002elaborar}. Também utiliza observação direta para coleta de dados, técnica que permite examinar fatos e fenômenos no próprio contexto de ocorrência \cite{marconi2003fundamentos}.
+
+  \subsection{Questões de pesquisa e hipóteses}
+  Com base no objetivo geral, este trabalho adota as seguintes questões de pesquisa:
+  \begin{itemize}
+  \item \textbf{QP1:} Há diferença relevante de latência e \emph{throughput} entre monólito e microsserviços sob o mesmo contrato HTTP?
+  \item \textbf{QP2:} Qual abordagem apresenta maior estabilidade operacional (menor taxa de erros) em cenários de carga e degradação?
+  \item \textbf{QP3:} O aumento de complexidade de microsserviços se justifica no escopo e porte do sistema avaliado?
+  \end{itemize}
+
+  Para orientar a análise, foram definidas as hipóteses:
+  \begin{itemize}
+  \item \textbf{H1:} Em cargas baixas e moderadas, a diferença de desempenho entre as arquiteturas tende a ser pequena.
+  \item \textbf{H2:} A arquitetura monolítica tende a apresentar maior estabilidade operacional inicial.
+  \item \textbf{H3:} A arquitetura em microsserviços tende a exigir maior esforço de configuração e operação para alcançar o mesmo nível de robustez \emph{end-to-end}.
+  \end{itemize}
+
+  \subsection{Desenho experimental}
+  O desenho experimental foi desenvolvido para comparar, de forma controlada e replicável, o comportamento arquitetural de uma solução monolítica e de uma solução baseada em microsserviços em contexto de e-commerce.
+
+  Foram implementados dois protótipos: (i) um monolítico em Django (Python), com interface em Bootstrap; e (ii) uma solução de microsserviços em Java, com Spring Boot e componentes do Spring Cloud (Gateway, Service Discovery e Config), utilizando contratos definidos em OpenAPI.
+
+  A camada de dados foi padronizada em PostgreSQL, com carga inicial de 10.000 produtos e 10.000 pedidos. Para execução dos testes, utilizaram-se instâncias sintéticas de uso e processamento de pagamentos em ambiente \emph{sandbox}, assegurando controle experimental sem impacto financeiro real.
+
+  Para avaliar as abordagens em diferentes condições de demanda, foram definidos quatro cenários: C0 (operação normal), C1 (pico de demanda/flash sale), C2 (degradação induzida por \emph{timeout} no gateway) e C3 (duplicidade de webhook). Esses cenários permitiram observar o comportamento das arquiteturas em condições regulares, de estresse e de falhas típicas de integração.
+
+  Como medidas de desempenho e confiabilidade, foram utilizados LCP, INP e CLS (via Lighthouse), latências p95/p99 do fluxo de checkout (via k6/Locust), taxa de sucesso de pagamento, divergências de conciliação (D+0/D+1) e taxa de erros. Esses indicadores permitiram a análise comparativa das arquiteturas quanto a robustez, eficiência e confiabilidade operacional.
+  A Tabela 3 apresenta os elementos e as características dos protótipos desenvolvidos neste estudo.
+  \FloatBarrier
+  \begin{center}
+  \captionsetup{type=table}
+  \captionof{table}{Resumo do desenho experimental}
+  \label{tab:quadro-resumo-desenho-experimental}
+  \renewcommand{\arraystretch}{1.15}
+  \small
+
+  % torna X = m{...} (alinhamento vertical no meio)
+  {\renewcommand{\tabularxcolumn}[1]{m{#1}}
+  \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}m{0.28\textwidth}|Y|}
+  \hline
+  \textbf{Elemento} & \textbf{Síntese} \\ \hline
+  Objetivo do experimento & Comparar, de forma controlada e replicável, o comportamento arquitetural de uma solução monolítica e de uma solução baseada em microsserviços no contexto de e-commerce. \\ \hline
+  Protótipo monolítico & Django (Python), com interface em Bootstrap. \\ \hline
+  Protótipo de microsserviços & Java com Spring Boot e Spring Cloud (Gateway, Service Discovery e Config), com contratos OpenAPI. \\ \hline
+  Camada de dados & PostgreSQL com 10.000 produtos e 10.000 pedidos. \\ \hline
+  Ambiente transacional & Sessões sintéticas e pagamentos em sandbox. \\ \hline
+  Cenários avaliados & C0 (normal), C1 (pico/flash sale), C2 (timeout no gateway), C3 (duplicidade de webhook). \\ \hline
+  Instrumentos de medição & Lighthouse (LCP, INP, CLS) e k6/Locust (p95/p99 do checkout). \\ \hline
+  Indicadores coletados & LCP, INP, CLS, p95/p99, sucesso de pagamento, divergências D+0/D+1 e taxa de erros. \\ \hline
+  Critérios de comparação & Robustez, eficiência e confiabilidade operacional. \\ \hline
+  \end{tabularx}
+  }
+  \vspace{1mm}
+  Elaborado pelo autor
+  \end{center}
+  \FloatBarrier
+
+  \subsection{Procedimentos de observabilidade e segurança}
+  Foram definidos procedimentos de observabilidade e segurança para garantir rastreabilidade operacional, diagnóstico de falhas e proteção de dados ao longo de todo o estudo. Em observabilidade, adotaram-se logs estruturados e métricas segmentadas por rota e domínio funcional, permitindo identificar degradações de desempenho, anomalias e pontos de falha. Na arquitetura composable, foi incorporado \emph{tracing} distribuído para acompanhamento ponta a ponta das requisições entre serviços.
+
+  Em segurança, estabeleceram-se comunicação criptografada via TLS, aplicação de cabeçalhos de segurança na camada HTTP e práticas de gestão de segredos, com armazenamento seguro de credenciais e chaves. Essas medidas reduzem o risco de exposição de dados sensíveis e elevam a confiabilidade da aplicação.
+
+  \subsection{Ameaças à validade}
+  Para aumentar a robustez metodológica, esta pesquisa explicita ameaças à validade em quatro dimensões:
+  \begin{itemize}
+  \item \textbf{Validade interna:} diferenças de configuração entre ambientes, problemas de roteamento e falhas de endpoint (por exemplo, \texttt{GET orders}) podem influenciar resultados independentemente da arquitetura.
+  \item \textbf{Validade de construção:} métricas como latência p95, \emph{throughput} e erro 5xx não capturam sozinhas toda a qualidade do sistema; por isso, foram combinadas com indicadores de confiabilidade transacional.
+  \item \textbf{Validade externa:} os testes foram executados em ambiente controlado de desenvolvimento, com dados sintéticos; portanto, a generalização para produção e outras infraestruturas deve ser feita com cautela.
+  \item \textbf{Validade de conclusão:} execuções com \texttt{http\_reqs=0} foram tratadas como inválidas para comparação estatística, reduzindo o risco de inferências indevidas.
+  \end{itemize}
+
+  Como mitigação, manteve-se contrato HTTP equivalente entre protótipos, padronização do ambiente com Docker, uso dos mesmos scripts de carga e repetição de cenários válidos para consolidação comparativa.
+
+  % ===== End inlined metodologia.tex =====            % insere metodologia.tex
+  % \includeonly{metodologia}      % compila só esse capítulo, se quiser
+
+
+  %---------------------Tecnologias e Implementação (Java + Microsserviços)-----
+  % ===== Inlined from implementação.tex =====
+  % ==========================================================
+  % Tecnologias + Contratos (versão com texto mais fluido)
+  % ==========================================================
+
+  \section{Tecnologias e Implementação (Monólito em Django e Microsserviços em Java)}
+  \label{sec:tech-impl}
+
+  Esta seção descreve as tecnologias adotadas e como cada protótipo foi estruturado. O objetivo é explicitar o que compõe cada arquitetura (camadas, serviços e dependências) e como elas são executadas em ambiente containerizado para fins de experimentação.
+
+  \subsection{Arquitetura do protótipo monolítico (Django)}
+  \label{subsec:mono-django}
+
+  No protótipo monolítico, o sistema é entregue como uma única aplicação, na qual front-end, regras de negócio e acesso a dados coexistem no mesmo projeto. Essa escolha reduz a quantidade de componentes operacionais e simplifica o fluxo \emph{end-to-end}, ao custo de menor isolamento entre domínios.
+
+  A implementação foi realizada em Python 3.x com Django, que provê a camada web, o ORM, as migrações de banco de dados e uma interface administrativa (\emph{Django Admin}) útil para inspeção e validação do estado do sistema. Para expor os endpoints REST usados na experimentação, foi adotado o Django REST Framework (DRF), responsável por rotas como \texttt{products}, \texttt{categories} e \texttt{orders}. A validação de \emph{payloads} e a serialização das respostas em JSON são tratadas por \emph{serializers} do DRF, garantindo consistência de entrada e previsibilidade de saída.
+
+  Um ponto importante para a qualidade das medições foi a adoção de paginação na listagem de produtos. Controlada por parâmetros como \texttt{page} e \texttt{page\_size}, essa estratégia evita respostas muito grandes e assegura que as métricas de latência e \emph{throughput} reflitam o comportamento da arquitetura, e não um efeito colateral do desenho do endpoint.
+
+  Quanto à persistência, o monólito utiliza PostgreSQL 16 com dados sintéticos de 10.000 produtos e 10.000 pedidos, organizados em tabelas equivalentes a \texttt{product}, \texttt{order} e \texttt{order\_item}. A evolução do esquema é controlada por migrações do próprio Django, versionadas no repositório e aplicadas durante a inicialização do ambiente.
+
+  A abordagem monolítica segue organização em camadas: as rotas REST são atendidas por \emph{views} do DRF, que acionam a lógica de aplicação e persistem dados via ORM no PostgreSQL. Como tudo ocorre no mesmo processo, chamadas entre módulos internos são \emph{in-process} (sem latência de rede), reduzindo a variabilidade do tempo de resposta em cenários de baixa carga.
+
+  \subsection{Arquitetura do protótipo em microsserviços (Java)}
+  \label{subsec:micro-java}
+
+  No protótipo em microsserviços, o sistema é dividido em serviços independentes por domínio (por exemplo, catálogo e pedidos), cada um com ciclo de vida e persistência próprios. Essa separação favorece isolamento e escalabilidade por componente; em contrapartida, exige maior esforço de integração, observabilidade e consistência operacional.
+
+  A implementação foi realizada em Java 21 com Spring Boot 3.x. A camada HTTP utiliza Spring Web, o acesso a dados é feito com Spring Data JPA e a validação de entrada é tratada com Bean Validation. O acesso externo é concentrado em um API Gateway (Spring Cloud Gateway), que expõe as rotas e encaminha cada requisição ao serviço responsável. Para suportar a infraestrutura típica de microsserviços, foram utilizados componentes do Spring Cloud, incluindo \emph{service discovery} com Eureka e Config Server para centralização de configurações. Mecanismos de resiliência, como \emph{circuit breaker} e \emph{rate limiting}, podem ser aplicados com Resilience4j quando o cenário exigir, especialmente em testes de estresse e falhas controladas.
+
+  Para manter contratos de API documentados e reduzir divergências entre consumidores e serviços, foi adotado OpenAPI 3 (via springdoc-openapi). A observabilidade é tratada com Micrometer e exportação para Prometheus, com painéis no Grafana, além de logs estruturados e possibilidade de \emph{tracing} distribuído com OpenTelemetry. Quando necessário, o protótipo prevê autenticação com Spring Security e suporte a OAuth2/OIDC (por exemplo, Keycloak).
+  Em relação aos dados, o protótipo utiliza PostgreSQL 16, mas com a estratégia de um banco por serviço, evitando schema compartilhado e reduzindo acoplamento entre domínios. As migrações são controladas por Flyway, com versionamento por serviço.
+
+  \subsection{Contratos HTTP e roteamento (base para os testes k6)}
+  \label{subsec:contratos-http}
+
+  Para garantir comparabilidade, foi adotado um contrato externo equivalente entre os protótipos. O \emph{script} do k6 executa o mesmo conjunto de operações (\texttt{GET products}, \texttt{GET categories}, \texttt{GET orders} e \texttt{POST order}), variando apenas o endereço base (\texttt{BASE\_URL}). Na abordagem monolítica, as rotas são atendidas diretamente pela aplicação Django/DRF. Nos microsserviços, as requisições passam pelo API Gateway, que mantém as mesmas rotas externamente e encaminha cada operação ao serviço responsável (catálogo ou pedidos). Essa escolha elimina viés de comparação por diferenças de URL e facilita a investigação de falhas, pois um erro em \texttt{GET orders} pode ser analisado como problema de contrato, roteamento do gateway ou implementação do serviço de pedidos, sem alterar o \emph{script}.
+
+
+  \subsection{Ambiente de testes em Docker (execução reprodutível)}
+  \label{subsec:docker-ambiente}
+
+  Ambos os protótipos foram executados em contêineres Docker e orquestrados via Docker Compose. Essa estratégia padroniza versões, variáveis de ambiente e rede, reduzindo diferenças externas à arquitetura durante a medição. Na abordagem monolítica, o ambiente inclui a aplicação Django e o PostgreSQL. No protótipo em microsserviços, o ambiente inclui os serviços Java, seus bancos PostgreSQL correspondentes e os componentes de infraestrutura (gateway/descoberta/config). A rede é isolada pelo Compose, os dados persistem em volumes e as credenciais/parâmetros são fornecidos por variáveis de ambiente. A inicialização do ambiente segue o procedimento padrão:
+
+  \begin{verbatim}
+  docker compose up -d
+  docker compose ps
+  docker compose logs -f gateway
+  \end{verbatim}
+
+  % Gancho: "Os cenários de carga executam o mesmo contrato HTTP descrito na
+  % Seção~\ref{subsec:contratos-http}, variando apenas o BASE_URL."
+
+  % ===== End inlined implementação.tex =====
+  %-----------------------------------------------------------------------------
+  %---------------------Bancos de dados: comparação e esquemas------------------
+  % \subsubsection{Modelo de Banco de dados}
+  % ===== Inlined from banco-de-dados.tex =====
+  % =====================================================================
+  % Seção para colar no Overleaf (imagens em: img\ )
+  % Sugestão: salve como bancos-de-dados.tex e inclua no main.tex com:
+  % \include{bancos-de-dados}
+  % =====================================================================
+
+  \section{Arquitetura de Dados e Esquemas Relacionais: Monólito vs. Microsserviços}
+  \label{sec:bancos}
+
+  Esta seção compara as estratégias de persistência adotadas nos protótipos. Embora ambos utilizem PostgreSQL e modelagem relacional, a diferença central está no particionamento do esquema e em como a integridade referencial é garantida.
+
+  \subsection{Monólito: banco único com integridade referencial nativa}
+  \label{subsec:banco-monolito}
+
+  No protótipo monolítico, todo o domínio de negócio é persistido em um único banco. Nesse arranjo, relações entre entidades de diferentes partes do domínio são expressas diretamente por chaves estrangeiras (FKs).\\
+  A Figura~\ref{fig:erd-monolito} apresenta o esquema relacional do monólito. Observa-se que \texttt{order\_items} possui FK física para \texttt{orders} e também para \texttt{products}. Assim, o próprio banco aplica invariantes importantes:
+
+  \begin{itemize}
+    \item \textbf{Consistência forte por construção:} o SGBD impede referências inválidas (por exemplo, item de pedido apontando para um produto inexistente).
+    \item \textbf{Transações ACID multi-tabela:} operações envolvendo múltiplas tabelas podem ser coordenadas em uma única transação.
+    \item \textbf{Consultas cross-domain diretas:} relatórios e consultas envolvendo \texttt{JOIN} entre pedidos e produtos são naturais e não exigem chamadas externas.
+  \end{itemize}
+
+  \begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.97\linewidth]{img/erd_monolito.png}
+    \caption{Monólito (Django + PostgreSQL): esquema relacional integrado, com FKs físicas entre \texttt{orders}, \texttt{order\_items} e \texttt{products}.}
+    \label{fig:erd-monolito}
+  \end{figure}
+
+  \subsection{Microsserviços: banco por serviço e referências lógicas entre domínios}
+  \label{subsec:banco-micro}
+
+  No protótipo em microsserviços, foi adotado o padrão database-per-service, no qual cada serviço é dono exclusivo do seu banco e do seu ciclo de migrações. Ou seja, o domínio de catálogo (\textit{catalog-service}) persiste em um banco (por exemplo, \texttt{catalogdb}), enquanto o domínio de pedidos (\textit{order-service}) persiste em outro (por exemplo, \texttt{orderdb}).\\
+  A Figura~\ref{fig:erd-micro} mostra a principal consequência: não existe FK física entre tabelas que residem em bancos distintos. Assim, o campo \texttt{product\_id} em \texttt{order\_items} torna-se uma referência lógica (um identificador externo). A integridade dessa referência passa a depender de contratos de API e validações na aplicação.
+
+  \begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.99\linewidth]{img/erd_microservicos_2_bancos.png}
+    \caption{Microsserviços (Java + PostgreSQL): dois bancos (um por serviço). A referência de \texttt{order\_items.product\_id} para \texttt{products.id} é lógica, sem FK física.}
+    \label{fig:erd-micro}
+  \end{figure}
+
+  Essa escolha oferece benefícios arquiteturais relevantes:
+
+  \begin{itemize}
+    \item \textbf{Autonomia evolutiva:} cada serviço pode versionar e migrar seu esquema independentemente.
+    \item \textbf{Isolamento de falhas:} incidentes no banco de um serviço tendem a afetar primariamente aquele domínio.
+    \item \textbf{Aderência a limites de domínio:} reduz acoplamento estrutural via compartilhamento de tabelas.
+  \end{itemize}
+
+  Por outro lado, introduz custos técnicos inevitáveis:
+
+  \begin{itemize}
+    \item \textbf{Integridade referencial fora do SGBD:} invariantes passam a ser garantidas por validações síncronas (ex.: consulta ao catálogo antes de criar pedido) e/ou mecanismos assíncronos.
+    \item \textbf{Consistência distribuída:} alterações em catálogo podem impactar pedidos, exigindo políticas (bloquear, compensar, congelar preço etc.).
+    \item \textbf{Consultas cross-domain mais caras:} análises que antes eram um \texttt{JOIN} podem exigir composição via API ou modelos de leitura dedicados.
+  \end{itemize}
+
+  \subsection{Visão comparativa e implicações no protótipo}
+  \label{subsec:comparativo-bancos}
+
+  A Figura~\ref{fig:erd-comparativo} apresenta as diferenças entre as duas abordagens. No monólito, a modelagem relacional opera como mecanismo central de consistência. Em microsserviços, a modelagem relacional permanece, porém restrita ao domínio interno de cada serviço. O vínculo entre domínios é mediado por interfaces (APIs) e decisões de consistência.
+
+  \begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.99\linewidth]{img/erd_comparativo_clean.png}
+    \caption{Comparação conceitual: monólito com FKs físicas no mesmo banco versus microsserviços com banco por serviço e referências lógicas.}
+    \label{fig:erd-comparativo}
+  \end{figure}
+
+  A Figura~\ref{fig:db-per-service} reforça o princípio operacional de banco por serviço: o \textit{gateway} expõe endpoints unificados, enquanto cada serviço persiste seus dados no próprio PostgreSQL. Não há FK física inter-bancos; a consistência é obtida por contrato/API e validações.
+
+  \begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.95\linewidth]{img/java-micro.png}
+    \caption{Exemplo de arquitetura em microsserviços com \textit{gateway} e banco por serviço: cada domínio persiste em seu próprio PostgreSQL.}
+    \label{fig:db-per-service}
+  \end{figure}
+
+  \subsection{Discussão: quando cada abordagem é mais adequada}
+  \label{subsec:discussao-bancos}
+
+  Do ponto de vista de persistência e integridade, a abordagem monolítica tende a ser mais apropriada quando:
+
+  \begin{itemize}
+    \item o domínio exige consistência forte imediata e transações envolvendo múltiplas entidades;
+    \item a prioridade é simplicidade operacional (backup/restore, migrações e tuning concentrados);
+    \item o sistema depende de joins frequentes entre subdomínios para consultas e relatórios.
+  \end{itemize}
+
+  Microsserviços com banco por serviço tornam-se tecnicamente justificáveis quando:
+
+  \begin{itemize}
+    \item há necessidade real de evolução independente por domínio (deploys, migrações e escalabilidade);
+    \item busca-se reduzir acoplamento e conter falhas por isolamento de dados;
+    \item existe maturidade para lidar com consistência distribuída, validações inter-serviço e políticas de consistência.
+  \end{itemize}
+
+  A comparação mostra que a escolha do arranjo de bancos define o mecanismo dominante de consistência: na abordagem monolítica, o SGBD sustenta invariantes por FKs e transações; em microsserviços, a consistência emerge do conjunto contrato + validações + observabilidade + políticas de consistência.
+  % ===== End inlined banco-de-dados.tex =====
+  %---------------------Plano de avaliação e TCO--------------------------
+
+  % ===== Inlined from plano-de-avaliação.tex =====
+  \section{Plano de avaliação e modelo de custos (TCO)}
+  \subsection{Métricas principais}
+  Com o objetivo de comparar as arquiteturas propostas, as métricas foram organizadas em três dimensões: (1) experiência do usuário no front-end, (2) desempenho do back-end e (3) confiabilidade transacional. Essa estrutura permite observar, de forma integrada, tanto a percepção do usuário quanto o comportamento operacional do sistema sob diferentes cenários de carga e falha.\\
+  Na dimensão de experiência do usuário, adotaram-se os indicadores LCP, INP e CLS nas páginas PLP, PDP e Checkout. O LCP (Largest Contentful Paint) consiste no tempo de renderização do principal elemento visual da página. O INP (Interaction to Next Paint) mede a responsividade da interface às interações do usuário. Por fim, o CLS (Cumulative Layout Shift) quantifica a estabilidade visual durante o carregamento. Em conjunto, esses indicadores permitem avaliar desempenho percebido, fluidez de interação e previsibilidade da interface em jornadas críticas de compra.\\
+  Na dimensão de desempenho do back-end, utilizaram-se os percentis p50, p95 e p99 do fluxo add-to-cart até a criação do pedido, além da taxa de erros HTTP 5xx. Os percentis capturam não apenas o comportamento médio do sistema, mas também a cauda de latência, essencial para identificar degradações sob picos de demanda. A taxa de erro 5xx foi calculada como a proporção de respostas com falha de servidor em relação ao total de requisições processadas, permitindo medir estabilidade e disponibilidade efetiva dos serviços.\\
+  Referente a confiabilidade, foram monitorados o percentual de sucesso de pagamento, o tempo até o status “liquidado”, a divergência de conciliação financeira e a robustez a webhooks duplicados. O percentual de sucesso representa a razão entre pagamentos concluídos e tentativas iniciadas. O tempo até liquidação mede o intervalo entre a confirmação da compra e a efetiva liquidação no fluxo financeiro. A divergência de conciliação compara registros da plataforma e do provedor de pagamento em D+0 e D+1 e a robustez a duplicidade verifica a idempotência do processamento, ou seja, a capacidade do sistema de receber eventos repetidos sem gerar efeitos como dupla baixa financeira ou duplicação de pedido.\\
+  Vale ressaltar que valores menores de LCP, INP, CLS, latência e taxa de erro indicam melhor desempenho técnico, enquanto valores mais altos de sucesso de pagamento e menores divergências de conciliação indicam maior confiabilidade operacional.\\
+  \begin{table}[H]
+  \centering
+  \caption{Métricas para comparação das arquiteturas}
+  \label{tab:metricas-principais-arquiteturas}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \setlength{\tabcolsep}{4pt}
+
+  \begin{tabularx}{\textwidth}{|C{0.19\textwidth}|C{0.22\textwidth}|Y|C{0.15\textwidth}|}
+  \hline
+  \textbf{Dimensão} & \textbf{Métrica} & \textbf{Definição operacional} & \textbf{Interpretação} \\ \hline
+
+  \multirow[c]{3}{*}{\parbox[c]{0.19\textwidth}{\centering Experiência do\\usuário\\(front-end)}}
+  & LCP (Largest Contentful Paint)
+  & Tempo de renderização do principal elemento visual da página, medido nas páginas PLP, PDP e Checkout.
+  & Menor é melhor \\ \cline{2-4}
+
+  & INP (Interaction to Next Paint)
+  & Mede a responsividade da interface às interações do usuário, nas páginas PLP, PDP e Checkout.
+  & Menor é melhor \\ \cline{2-4}
+
+  & CLS (Cumulative Layout Shift)
+  & Quantifica a estabilidade visual durante o carregamento da página, nas páginas PLP, PDP e Checkout.
+  & Menor é melhor \\ \hline
+
+  \multirow[c]{2}{*}{\parbox[c]{0.19\textwidth}{\centering Desempenho do\\back-end}}
+  & Latência p50, p95 e p99
+  & Percentis de latência no fluxo \textit{add-to-cart} até a criação do pedido; capturam comportamento central e cauda de desempenho sob carga.
+  & Menor é melhor \\ \cline{2-4}
+
+  & Taxa de erro HTTP 5xx
+  & Proporção entre respostas com falha de servidor e o total de requisições processadas.
+  & Menor é melhor \\ \hline
+
+  \multirow[c]{4}{*}{\parbox[c]{0.19\textwidth}{\centering Confiabilidade\\transacional}}
+  & \% de sucesso de pagamento
+  & Razão entre pagamentos concluídos e tentativas de pagamento iniciadas.
+  & Maior é melhor \\ \cline{2-4}
+
+  & Tempo até status ``liquidado''
+  & Intervalo entre a confirmação da compra e a efetiva liquidação no fluxo financeiro.
+  & Menor é melhor \\ \cline{2-4}
+
+  & Divergência de conciliação (D+0 e D+1)
+  & Diferença entre os registros financeiros da plataforma e do provedor de pagamento em D+0 e D+1.
+  & Menor é melhor \\ \cline{2-4}
+
+  & Robustez a webhooks duplicados
+  & Verifica a idempotência do processamento de eventos repetidos, sem efeitos indevidos (ex.: dupla baixa financeira ou duplicação de pedido).
+  & Maior robustez é melhor \\ \hline
+
+  \end{tabularx}
+  Elaborado pelo autor
+  \end{table}
+
+  \subsection{TCO-12 meses}
+
+  Para a comparação econômica entre as arquiteturas, adota-se o \textit{Total Cost of Ownership} em horizonte de 12 meses (\textit{TCO-12}), definido como a soma dos custos recorrentes e dos custos operacionais indiretos necessários para manter a plataforma em produção com níveis adequados de serviço.
+
+  \begin{equation}
+  \mathrm{TCO}_{12} =
+  C_{\text{infra}} +
+  C_{\text{tools}} +
+  C_{\text{people}} +
+  C_{\text{vendors}} +
+  C_{\text{complex}} +
+  C_{\text{incident}}
+  \label{eq:tco12}
+  \end{equation}
+
+  em que:
+  \begin{itemize}
+    \item $C_{\text{infra}}$: custo de infraestrutura;
+    \item $C_{\text{tools}}$: custo de ferramentas de engenharia e operação;
+    \item $C_{\text{people}}$: custo de esforço humano (desenvolvimento e operação);
+    \item $C_{\text{vendors}}$: custo de serviços terceiros;
+    \item $C_{\text{complex}}$: custo associado à complexidade arquitetural;
+    \item $C_{\text{incident}}$: custo de incidentes e indisponibilidade.
+  \end{itemize}
+  O componente de infraestrutura ($C_{\text{infra}}$) abrange o consumo de vCPU, memória, armazenamento, tráfego de rede e CDN, agregados mensalmente ao longo do período de análise. O componente de ferramentas ($C_{\text{tools}}$) inclui observabilidade, CI/CD, segurança e demais serviços de suporte técnico à entrega contínua. O componente de pessoas ($C_{\text{people}}$) é calculado por horas alocadas por perfil (por exemplo, desenvolvimento, DevOps/SRE e suporte), multiplicadas pelo custo-hora de cada função.\\
+  Já o componente de fornecedores ($C_{\text{vendors}}$) considera gastos com soluções externas utilizadas na operação comercial, como CMS, busca, gateway de pagamento e serviços complementares. O componente de complexidade ($C_{\text{complex}}$) representa o sobrecusto estrutural de coordenação técnica e operacional, estimado por um \textit{proxy} baseado no número de serviços, pipelines e contratos de integração ativos. Já o componente de incidentes ($C_{\text{incident}}$) incorpora horas de resposta/recuperação e perdas associadas à indisponibilidade, considerando interrupções de fluxo crítico (catálogo, checkout e pagamento).\\
+  Para garantir comparabilidade entre cenários, considera-se o mesmo horizonte de tempo, o mesmo volume de operação observado e os mesmos critérios de contabilização. Como indicadores derivados, utilizam-se também o custo por pedido processado e o custo por transação liquidada:
+
+  \begin{equation}
+  \mathrm{Custo\ por\ pedido} = \frac{\mathrm{TCO}_{12}}{N_{\text{pedidos}}}
+  \label{eq:custo_por_pedido}
+  \end{equation}
+
+  \begin{equation}
+  \mathrm{Custo\ por\ transacao\ liquidada} = \frac{\mathrm{TCO}_{12}}{N_{\text{liquidadas}}}
+  \label{eq:custo_por_liquidada}
+  \end{equation}
+
+  % ===== End inlined plano-de-avaliação.tex =====
+
+  %---------------------Limitações desta entrega parcial----------------
+  \section{Experimentação Prática}
+  % ===== Inlined from experimentacao.tex =====
+  \subsection{Objetivos da experimentação}
+
+  Esta etapa de experimentação tem como objetivo comparar, em contexto de plataforma de e-commerce, o comportamento de duas arquiteturas de aplicação: uma versão monolítica e uma versão baseada em microsserviços. A análise busca observar, na prática, como cada abordagem afeta desempenho, estabilidade sob carga e esforço operacional. Especificamente, a experimentação procura responder às seguintes questões:
+
+  \begin{itemize}
+      \item Como a arquitetura monolítica e a arquitetura em microsserviços se comportam em cenários de carga normal e de pico em termos de tempo de resposta e \emph{throughput}?
+      \item Em que medida cada arquitetura é capaz de manter baixas taxas de erro (códigos 5xx) diante do aumento do volume de requisições?
+      \item Quais são as diferenças observadas no uso de recursos (por exemplo, CPU) e nas implicações operacionais para implantação e monitoramento?
+  \end{itemize}
+  Essas questões orientam tanto o desenho dos cenários quanto a escolha das métricas coletadas.
+
+  \subsection{Ambiente de testes e configuração da aplicação}
+
+  Os experimentos são executados em ambiente controlado com contêineres Docker. O banco de dados adotado é PostgreSQL, também em contêiner, com massa de dados sintética contendo milhares de produtos e pedidos para simular cenário próximo da operação real.
+
+  O ambiente é orquestrado por \texttt{docker-compose}, o que facilita reproduzir os experimentos em diferentes máquinas com a mesma configuração. Os serviços são expostos apenas nas portas necessárias para o gerador de carga e para acesso de apoio (interface administrativa e monitoramento). No protótipo em microsserviços, funcionalidades como catálogo e pedidos são executadas em serviços independentes, acessados por API Gateway e apoiados por descoberta de serviços.
+
+  \subsection{Métricas e procedimentos de coleta de dados}
+
+  Para avaliar esse comportamento de forma objetiva, foram escolhidas métricas de desempenho e de confiabilidade que aparecem com frequência em estudos empíricos sobre sistemas web. Entre as principais métricas consideradas, destacam-se:
+
+  \begin{itemize}
+      \item \textbf{Tempo médio de resposta} (em milissegundos) para operações críticas, como consulta de catálogo e finalização de pedidos.
+      \item \textbf{\emph{Throughput}} sustentado, medido em número de requisições processadas por segundo em cada cenário de carga.
+      \item \textbf{Taxa de erros} (\%) associada a códigos de resposta 5xx, indicando falhas no lado do servidor em situações de estresse.
+      \item \textbf{Uso médio de CPU} (\%), coletado no contêiner da aplicação e nos serviços de banco de dados durante os testes.
+  \end{itemize}
+
+  Com base nessas métricas, os testes de carga foram executados com ferramentas especializadas, configuradas para simular diferentes níveis de usuários simultâneos e padrões de navegação. Durante cada cenário, os valores foram registrados por logs da aplicação, métricas dos contêineres e ferramentas de observabilidade.
+
+  \subsection{Plano de cenários de carga e falha}
+
+  Para organizar a experimentação, foi definido um conjunto de cenários de teste que será aplicado tanto à arquitetura monolítica quanto à arquitetura em microsserviços. De forma resumida, os cenários planejados são:
+
+  \begin{itemize}
+      \item \textbf{Cenário C0 -- tráfego normal}: volume de requisições compatível com o uso cotidiano esperado da aplicação, com número moderado de usuários simultâneos.
+      \item \textbf{Cenário C1 -- carga elevada}: aumento significativo no número de requisições, simulando períodos de promoção ou datas sazonais com maior demanda.
+      \item \textbf{Cenário C2 -- pico de tráfego}: situação de estresse, com número muito elevado de requisições em um intervalo curto de tempo, com o objetivo de avaliar limites de capacidade.
+      \item \textbf{Cenários de falha controlada}: situações em que são introduzidos deliberadamente problemas, como aumento artificial de latência, indisponibilidade temporária de um componente ou reinício de serviços durante o teste.
+  \end{itemize}
+
+  Foram executados cenários de tráfego normal e de pico exploratório em ambos os protótipos. Os resultados válidos e as limitações de medição são apresentados nas subseções de resultados.
+
+  \subsection{Estratégia de análise dos resultados}
+
+  A análise dos resultados é feita de maneira comparativa: para cada cenário, são confrontados os valores obtidos nas métricas de desempenho e confiabilidade para as duas arquiteturas. A Tabela~\ref{tab:desempenho-exemplo} apresenta os resultados efetivamente medidos no cenário C2 e serve como referência numérica para a análise comparativa entre as arquiteturas.
+
+  \subsection{Limitações observadas}
+
+  Apesar dos resultados apresentados, algumas limitações metodológicas permanecem. Os testes foram realizados em infraestrutura única de desenvolvimento (máquina local com Docker), o que limita a generalização para ambientes de produção e nuvem, onde fatores como latência de rede entre nós, escalonamento automático e caching em borda influenciam o comportamento das arquiteturas. Além disso, os cenários executados cobriram carga moderada (até 10 VUs), sem atingir o ponto de saturação de nenhuma das arquiteturas; cenários de carga elevada (acima de 50 VUs) seriam necessários para identificar os limites de cada abordagem. Os testes funcionais automatizados do protótipo em microsserviços foram executados com sucesso: o \texttt{catalog-service} e o \texttt{order-service} totalizam \textbf{6 testes unitários} de camada web (\texttt{@WebMvcTest}), todos passando (0 falhas), cobrindo os endpoints de catálogo de produtos, categorias e criação/listagem de pedidos --- incluindo validação de \emph{payload} inválido (itens vazios, status 400). A comparação direta de cobertura entre os protótipos permanece limitada pela ausência de testes de integração contínua e de análise formal de cobertura de linha nas duas bases de código.
+
+  \subsection{Tabela comparativa}
+
+  Antes de discutir os resultados em detalhe, a Tabela~\ref{tab:mono-vs-micro} organiza, de forma resumida, alguns indicadores de desempenho considerados nesta monografia, como tempo médio de resposta, \emph{throughput}, taxa de erros e uso de CPU. A tabela compara esses valores para as duas arquiteturas estudadas, em cenários de carga normal e de pico, e funciona como uma visão geral inicial do comportamento esperado de cada abordagem.
+
+  \subsection{Resultados medidos no experimento}
+
+  A Tabela~\ref{tab:desempenho-exemplo} apresenta os valores efetivamente medidos no cenário C2 (10 VUs, 60 s) para as duas arquiteturas. Os microsserviços apresentaram latência média e p95 substancialmente inferiores, além de ligeiro ganho de \emph{throughput}, com taxa de erro nula em ambos. Em contrapartida, o consumo de CPU e RAM foi expressivamente maior no ambiente de microsserviços, reflexo dos múltiplos processos JVM e da pilha de infraestrutura auxiliar (gateway, service discovery, Kafka, observabilidade). Esses resultados corroboram o padrão identificado por Athamakuri e Thiruveedula~\cite{Athamakuri2025MicroservicesEcommerce}, que aponta menor latência nos microsserviços sob carga moderada, porém com custo operacional e de recursos significativamente maior.
+
+  \subsection{Síntese da experimentação}
+
+  Esta etapa executou os cenários de carga planejados, coletou métricas de desempenho (latência, throughput, taxa de erro) e de uso de recursos (CPU e RAM via \texttt{docker stats}), e apresentou resultados quantitativos comparativos entre as arquiteturas. Ambos os protótipos operaram corretamente sob a carga testada, com a diferença principal concentrada no custo de recursos e não apenas na latência bruta.
+
+
+
+
+  %-----------------Tabela-2----------------------
+
+  %-------------------------------Teste1---------------------
+  \begin{table}[ht]
+  \centering
+  \scriptsize
+  \caption{Comparação entre arquitetura monolítica e arquitetura em microsserviços em plataformas de e-commerce}
+  \label{tab:mono-vs-micro}
+  \begin{tabular}{|p{3cm}|p{5.2cm}|p{5.2cm}|}
+  \hline
+  \textbf{Dimensão} & \textbf{Arquitetura monolítica} & \textbf{Arquitetura em microsserviços} \\
+  \hline
+  Organização do sistema 
+  & Código concentrado em uma única aplicação, com módulos fortemente acoplados e executados no mesmo processo. 
+  & Conjunto de serviços pequenos e independentes, organizados em torno de capacidades de negócio, cada um executando em seu próprio processo. \\
+  \hline
+  Implantação e ciclo de release 
+  & Uma única unidade de implantação; qualquer alteração exige reconstruir, testar e publicar toda a aplicação. 
+  & Cada serviço pode ser implantado de forma independente, permitindo releases frequentes e localizados em partes específicas do sistema. \\
+  \hline
+  Escalabilidade 
+  & Escalabilidade predominantemente vertical (aumento de recursos da mesma instância) ou replicação da aplicação inteira. 
+  & Escalabilidade principalmente horizontal, permitindo escalar apenas os serviços mais demandados (por exemplo, catálogo ou checkout). \\
+  \hline
+  Resiliência a falhas 
+  & Falhas tendem a afetar toda a aplicação; degradação em um módulo pode comprometer o sistema completo. 
+  & Falhas podem ser isoladas em serviços específicos; técnicas como circuit breakers e timeouts ajudam a conter efeitos em cascata. \\
+  \hline
+  Complexidade operacional (DevOps) 
+  & Infraestrutura e observabilidade relativamente simples: poucas instâncias, monitoramento e logging centralizados. 
+  & Maior complexidade operacional: múltiplos serviços, orquestração de contêineres, observabilidade distribuída, gestão de configuração e descoberta de serviços. \\
+  \hline
+  Manutenibilidade e evolução 
+  & Simplicidade inicial para pequenos times e escopo reduzido; porém o acoplamento pode dificultar a evolução em longo prazo. 
+  & Maior modularidade facilita evoluir partes específicas, adotar tecnologias diferentes por serviço e reorganizar o domínio ao longo do tempo. \\
+  \hline
+  Desempenho sob carga 
+  & Bom desempenho em cargas moderadas; sob picos, pode exigir escalabilidade da aplicação inteira, com uso menos eficiente de recursos. 
+  & Projetada para lidar melhor com picos localizados de carga, permitindo alocar recursos de forma mais fina onde há maior demanda. \\
+  \hline
+  Custo de infraestrutura e TCO 
+  & Infraestrutura inicial mais simples e barata; porém, para grandes volumes de requisições, pode exigir dimensionamento exagerado da aplicação inteira. 
+  & Pode reduzir custos em cenários de alta escala, ao concentrar recursos nos serviços críticos, às custas de maior custo operacional e de engenharia. \\
+  \hline
+  Adequação típica 
+  & Adequada para aplicações menores ou em estágios iniciais, com requisitos de escala e domínio ainda em consolidação. 
+  & Adequada para plataformas de e-commerce maduras, com grande volume de acessos, necessidade de alta disponibilidade e evolução constante de funcionalidades. \\
+  \hline
+  \end{tabular}
+  \end{table}
+
+  %-----------------Tabela-3----------------------
+  \begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Resultados medidos no cenário C2 (10 VUs, 60s) --- comparação entre arquiteturas}
+  \label{tab:desempenho-exemplo}
+  \begin{tabular}{llcc}
+  \toprule
+  \textbf{Cenário} & \textbf{Métrica} & \textbf{Monolítico} & \textbf{Microsserviços} \\
+  \midrule
+  \multirow{5}{*}{\parbox{2.8cm}{C2\\10 VUs, 60s}}
+    & Latência média [ms]               & 30{,}94 & 11{,}21 \\
+    & Latência p95 [ms]                 & 53{,}65 & 18{,}56 \\
+    & Throughput [req/s]                & 43{,}13 & 47{,}17 \\
+    & Taxa de erros HTTP [\%]           & 0{,}00  & 0{,}00  \\
+    & CPU média (todos containers) [\%] & 96{,}3  & 154{,}3 \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+
+
+  A Figura~\ref{fig:mono-vs-micro} ilustra, de forma esquemática, as diferenças estruturais básicas entre a arquitetura monolítica e a arquitetura em microsserviços consideradas nesta monografia. No lado esquerdo, representa-se a aplicação monolítica como um único bloco de código que concentra todas as funcionalidades e acessa diretamente o banco de dados. No lado direito, a aplicação é decomposta em múltiplos serviços especializados (por exemplo, catálogo, pedidos, pagamento e envio), cada um executando de forma independente, mas compartilhando o acesso aos dados por meio de uma camada de persistência comum. Essa visualização auxilia a relacionar a discussão conceitual com os experimentos de desempenho apresentados nas seções seguintes.
+
+
+
+
+
+  % ==========================================================
+  % NOVA subseção — Resultados práticos e comparação (k6)
+  % Inserir após: \subsection{Estratégia de análise dos resultados}
+  % ==========================================================
+
+  \subsection{Resultados obtidos na experimentação prática e comparação entre cenários}
+
+  \subsubsection{Ferramenta k6 e como ela foi utilizada na comparação}
+
+  A comparação quantitativa entre os cenários foi realizada com o k6, uma ferramenta de teste de carga (load testing) que executa usuários virtuais (Virtual Users -- VUs) para simular tráfego HTTP contra endpoints do sistema. O k6 foi escolhido por três razões principais: (i) permite definir cenários de carga reprodutíveis (duração, número de VUs e estágios), (ii) coleta automaticamente métricas padronizadas de desempenho e confiabilidade, e (iii) produz um resumo ao final da execução contendo estatísticas de latência (média, mediana e percentis), volume de requisições e taxa de falhas.
+
+  Nos experimentos, os cenários foram parametrizados com combinações de VUs e duração, representando condições de tráfego distintas. Para comparar os cenários, foram utilizadas principalmente as seguintes métricas nativas do k6:
+
+  \begin{itemize}
+      \item \textbf{\texttt{http\_req\_duration}}: tempo total da requisição HTTP observado pelo cliente (k6), reportado com estatísticas e percentis (por exemplo, \textbf{p95}). Esta métrica é a base para comparar \textbf{tempos de resposta} entre cenários.
+      \item \textbf{\texttt{http\_reqs}}: número total de requisições HTTP emitidas durante o teste. Em conjunto com o tempo do teste, permite estimar o \textbf{throughput} (req/s).
+      \item \textbf{\texttt{http\_req\_failed}}: proporção de requisições consideradas falhas pelo k6 (por exemplo, por códigos HTTP inadequados ou erros de transporte). É usada para comparar \textbf{estabilidade} (taxa de erro).
+      \item \textbf{\texttt{checks}}: verificações funcionais definidas no script (por exemplo, \texttt{status==200}) para confirmar que, além de rápido, o sistema respondeu corretamente.
+  \end{itemize}
+
+  Assim, a comparação entre cenários segue a lógica: (i) manter o mesmo conjunto de rotas e verificações no script, (ii) variar apenas o perfil de carga (VUs/duração), e (iii) comparar \texttt{http\_req\_duration} (média e p95), \texttt{http\_reqs} (volume/throughput) e \texttt{http\_req\_failed} (taxa de erro).
+
+  \subsubsection{Resultados observados nos cenários executados}
+
+  A Tabela~\ref{tab:comparacao-cenarios-k6} resume os resultados efetivamente observados nos cenários executados. O cenário \textbf{C0} (\emph{baseline} do monólito) foi executado com \textbf{1 VU por 5s}. O cenário \textbf{C2} (carga moderada, comparação entre arquiteturas) foi executado com \textbf{10 VUs por 60s} em ambas as arquiteturas.
+
+  \begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Comparação entre cenários executados via k6 (valores medidos e observações de validade).}
+  \label{tab:comparacao-cenarios-k6}
+  \begin{tabular}{p{2.2cm}p{3.2cm}p{2.3cm}p{1.6cm}p{2.1cm}p{2.0cm}p{1.8cm}}
+  \toprule
+  \textbf{Cenário} & \textbf{Arquitetura} & \textbf{Configuração} & \textbf{Req. (n)} & \textbf{Throughput} & \textbf{p95} & \textbf{Erro (5xx)} \\
+  \midrule
+  C0 (normal) &
+  Monólito (com paginação) &
+  1 VU, 5s &
+  23 &
+  4{,}44 req/s &
+  29{,}14 ms &
+  0\% \\
+  \addlinespace
+  C0 (\emph{baseline}) &
+  Microsserviços &
+  1 VU, 5s &
+  -- &
+  -- &
+  -- &
+  -- \\
+  \addlinespace
+  C2 (carga moderada) &
+  Monólito &
+  10 VUs, 60s &
+  2.597 &
+  43{,}13 req/s &
+  53{,}65 ms &
+  0\% \\
+  \addlinespace
+  C2 (carga moderada) &
+  Microsserviços &
+  10 VUs, 60s &
+  2.839 &
+  47{,}17 req/s &
+  18{,}56 ms &
+  0\% \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+
+  \begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Uso de recursos computacionais no cenário C2 (10 VUs, 60s) --- coletado via \texttt{docker stats}.}
+  \label{tab:recursos-uso}
+  \begin{tabular}{lccc}
+  \toprule
+  \textbf{Métrica} & \textbf{Monolítico} & \textbf{Microsserv. (todos)} & \textbf{Microsserv. (negócio\textsuperscript{*})} \\
+  \midrule
+  CPU média [\%]  & 96{,}3  & 154{,}3   & 150{,}2 \\
+  CPU máxima [\%] & 125{,}9 & 200{,}9   & 199{,}8 \\
+  RAM média [MB]  & 176{,}7 & 2.572{,}3 & 1.903{,}0 \\
+  RAM máxima [MB] & 180{,}9 & 2.578{,}5 & 1.909{,}3 \\
+  \bottomrule
+  \end{tabular}
+  \par\smallskip
+  \footnotesize\textsuperscript{*}Inclui apenas \texttt{catalog-service}, \texttt{order-service}, \texttt{api-gateway} e bancos PostgreSQL. Exclui Kafka, Prometheus, Grafana e Jaeger.
+  \end{table}
+
+  \paragraph{Cenário C0 --- \emph{baseline} do monólito (1 VU, 5s).}
+  No cenário C0, executado apenas para o monólito como referência de latência mínima, foram registradas \textbf{23 requisições} em 5 segundos, com \textbf{throughput de 4{,}44 req/s}, \textbf{p95 de 29{,}14 ms}, latência média de \textbf{24{,}07 ms} e \textbf{taxa de erro 0\%}. As checagens funcionais (\texttt{GET products}, \texttt{GET categories} e \texttt{GET orders}) apresentaram \textbf{100\% de sucesso}. Este resultado serve como \emph{baseline} de latência em carga mínima; a comparação entre arquiteturas é feita no cenário C2.
+
+  \paragraph{Cenário C2 --- carga moderada (10 VUs, 60s).}
+  No cenário C2, ambas as arquiteturas operaram com \textbf{taxa de erro nula} e \textbf{100\% de verificações funcionais bem-sucedidas}. O \textbf{monólito} processou \textbf{2.597 requisições} com throughput de \textbf{43{,}13 req/s}, latência média de \textbf{30{,}94 ms} e \textbf{p95 de 53{,}65 ms}. Os \textbf{microsserviços} processaram \textbf{2.839 requisições} com throughput de \textbf{47{,}17 req/s}, latência média de \textbf{11{,}21 ms} e \textbf{p95 de 18{,}56 ms}. Em termos de latência p95, os microsserviços foram \textbf{2{,}89 vezes mais rápidos}; o ganho de throughput foi de \textbf{$\approx$9{,}4\%}.
+
+  Em contrapartida, o custo de recursos foi substancialmente diferente (Tabela~\ref{tab:recursos-uso}): o monólito utilizou \textbf{176{,}7 MB} de RAM em média, enquanto o ambiente de microsserviços consumiu \textbf{2.572{,}3 MB} --- um fator de \textbf{14{,}5$\times$} a mais. Considerando apenas os serviços de negócio (excluindo Kafka, Prometheus, Grafana e Jaeger), o consumo de RAM cai para \textbf{1.903{,}0 MB} (\textbf{10{,}8$\times$} mais que o monólito). A CPU somada dos contêineres também foi superior nos microsserviços (\textbf{154{,}3\%} versus \textbf{96{,}3\%}).
+
+
+  \subsubsection{Interpretação comparativa dos resultados}
+
+  Os dados consolidados (Tabelas~\ref{tab:comparacao-cenarios-k6} e~\ref{tab:recursos-uso}) permitem as seguintes conclusões:
+
+  \begin{itemize}
+    \item \textbf{Paginação como pré-condição de comparabilidade.}
+    Em execuções anteriores, a ausência de paginação no endpoint de produtos fazia o monólito retornar \textbf{10.000 itens} por resposta, distorcendo as medidas (p95 de \textbf{5{,}41 s} e throughput de \textbf{0{,}18 req/s}). Após habilitar paginação de 20 itens, o p95 caiu para \textbf{29{,}14 ms} e o throughput subiu para \textbf{4{,}44 req/s} (redução de $\approx$186$\times$ no p95). Ambos os protótipos adotam o mesmo parâmetro de paginação no cenário C2, eliminando esse viés e tornando a comparação justa.
+
+    \item \textbf{Latência e throughput: microsserviços superiores em C2.}
+    Com contrato HTTP equivalente e taxa de erro nula em ambas as arquiteturas, o cenário C2 (10 VUs, 60s) evidenciou p95 de \textbf{53{,}65 ms} (monólito) versus \textbf{18{,}56 ms} (microsserviços) --- uma diferença de \textbf{2{,}89$\times$}. O throughput foi de \textbf{43{,}13 req/s} versus \textbf{47{,}17 req/s} (ganho de $\approx$9{,}4\%). O ganho de latência nos microsserviços pode ser atribuído à execução paralela entre os serviços de catálogo e de pedidos, e ao menor custo por requisição no gateway em comparação com o processamento sequencial do monólito.
+
+    \item \textbf{Custo de recursos: monólito 14{,}5$\times$ mais eficiente em RAM.}
+    O ganho de latência dos microsserviços foi acompanhado de custo de recursos substancialmente maior: \textbf{2.572{,}3 MB} de RAM em média versus \textbf{176{,}7 MB} do monólito. Mesmo desconsiderando os componentes de observabilidade (Kafka, Prometheus, Grafana, Jaeger) e analisando apenas os serviços de negócio, o consumo permanece em \textbf{1.903{,}0 MB} --- ainda \textbf{10{,}8$\times$} superior. O CPU somado dos contêineres também foi maior nos microsserviços (\textbf{154{,}3\%} versus \textbf{96{,}3\%}), reflexo da sobrecarga de múltiplos processos JVM e de infraestrutura auxiliar.
+
+    \item \textbf{Implicação para o TCO e para a escolha arquitetural.}
+    O diferencial de latência ($\approx$35 ms no p95) é relevante para aplicações sensíveis ao tempo de resposta, mas deve ser ponderado contra o custo de infraestrutura adicional. Em produção, o consumo de RAM 14$\times$ superior exige maior provisionamento de memória, elevando o $C_{\text{infra}}$ do TCO. A complexidade operacional adicional dos microsserviços (múltiplos pipelines, observabilidade distribuída, gestão de contratos) também eleva os componentes $C_{\text{complex}}$ e $C_{\text{people}}$. Para o porte do protótipo avaliado, esses custos não foram compensados pelo ganho bruto de desempenho.
+  \end{itemize}
+
+  % ==========================================================
+  % ==========================================================
+  % ==========================================================
+  % ==========================================================
+  % ==========================================================
+  % ==========================================================
+
+  \subsubsection{Evidências visuais dos relatórios do k6}
+
+  A Figura~\ref{fig:k6-mono-c0} apresenta um exemplo do relatório do k6 no cenário C0 para o monólito. Caso existam capturas equivalentes para os microsserviços e para o cenário C2, elas podem ser incluídas de forma análoga.
+
+  \begin{figure}[htbp]
+  \centering
+  \IfFileExists{img/monolitico.png}{
+    \includegraphics[width=0.95\linewidth]{img/monolitico.png}
+  }{
+    \fbox{\parbox{0.92\linewidth}{Arquivo \texttt{img/monolitico.png} não encontrado.}}
+  }
+  \caption{Resumo do relatório do k6 no cenário C0 (monólito, 1 VU por 5s).}
+  \label{fig:k6-mono-c0}
+  \end{figure}
+
+  % Exemplo opcional (mantido seguro para não quebrar compilação):
+  \begin{figure}[htbp]
+  \centering
+  \IfFileExists{img/microsservicos.png}{
+    \includegraphics[width=0.95\linewidth]{img/microsservicos.png}
+  }{
+    \fbox{\parbox{0.92\linewidth}{Arquivo \texttt{img/microsservicos.png} não encontrado.}}
+  }
+  \caption{Resumo do relatório do k6 no cenário C0 para microsserviços.}
+  \label{fig:k6-micro-c0}
+  \end{figure}
+
+
+
+  \begin{figure}[htbp]
+      \centering
+      % ajuste o caminho e o nome do arquivo conforme a sua estrutura de pastas
+      \includegraphics[width=0.85\textwidth]{img/mono-vs-micro.png}
+      \includegraphics[width=0.85\textwidth]{img/mono-vs-micro-edit.png}
+      \caption{Visão esquemática da arquitetura monolítica (à esquerda) e da arquitetura em microsserviços (à direita) para uma aplicação de e-commerce.}
+      \label{fig:mono-vs-micro}
+  \end{figure}
+
+  % ===== End inlined experimentacao.tex =====
+
+  %---------------------- Referencial (síntese)---------------------
+  % \section{Referencial Bibliográfico}
+  % Mantêm-se os fundamentos de CE, segurança e meios de pagamento já apresentados na Monografia 1. % % Acrescenta-se a literatura de arquitetura de software para e-commerce e de CMS 
+  %  %headless/composable, destacando práticas de desacoplamento por API, idempotência de webhooks,
+  % %tracing distribuído e cache no edge. As referências completas encontram-se no arquivo %      
+  % \texttt{referencias.bib}.
+
+  %---------------------Próximas etapas--------------------------
+
+  % ===== Inlined from conclusão.tex =====
+  % =========================
+  % conclusoes.tex
+  % =========================
+
+  \section{Conclusões}
+
+  Este trabalho comparou, de forma aplicada, um protótipo de e-commerce implementado em duas arquiteturas: (i) monólito em Django e (ii) microsserviços em Java, com execução containerizada e testes experimentais orientados por métricas de UX, desempenho de back-end e confiabilidade transacional. Um resultado metodológico relevante foi a confirmação de que a comparabilidade depende de contratos equivalentes e de boas práticas de API. Em particular, a paginação mostrou-se condição necessária para evitar respostas excessivas e medições distorcidas, permitindo observar a arquitetura (e não o tamanho do payload) como principal fator de variação.
+
+  Nos cenários avaliados, ambas as arquiteturas operaram com \textbf{taxa de erro nula} e \textbf{100\% de verificações funcionais bem-sucedidas} no cenário C2 (10 VUs, 60 s). Adicionalmente, o protótipo em microsserviços conta com \textbf{6 testes unitários de camada web} (\texttt{@WebMvcTest}), todos passando, validando os contratos HTTP dos serviços de catálogo e pedidos, incluindo cenários de validação de entrada. O protótipo em microsserviços apresentou latência p95 de \textbf{18{,}56 ms} e throughput de \textbf{47{,}17 req/s}, contra \textbf{53{,}65 ms} e \textbf{43{,}13 req/s} do monólito, indicando ganho de latência de \textbf{2{,}9$\times$} e ganho de throughput de $\approx$9\%. Contudo, o custo de recursos foi substancialmente diferente: o monólito utilizou \textbf{176{,}7 MB} de RAM média, enquanto os microsserviços demandaram \textbf{2.572{,}3 MB} --- um fator de \textbf{14{,}5$\times$} maior. A CPU somada dos contêineres também foi superior nos microsserviços (\textbf{154{,}3\%} versus \textbf{96{,}3\%}). Esses resultados evidenciam que a diferença de latência é mensurável e relevante em aplicações sensíveis ao tempo de resposta, mas o custo de recursos e de operação é o fator diferenciador mais significativo no porte avaliado.
+
+  Considerando os resultados experimentais em conjunto com o esforço de engenharia, conclui-se que, neste escopo, os microsserviços trouxeram ganhos modestos de latência (\textbf{2{,}9$\times$ menor p95}) e throughput ($\approx$9\%), mas a um custo de recursos expressivamente maior (\textbf{14{,}5$\times$} mais RAM, \textbf{1{,}6$\times$} mais CPU somada) e com maior complexidade de implementação e operação. A implementação em Java com múltiplos serviços, gateway, service discovery e infraestrutura de observabilidade exigiu mais tempo de desenvolvimento, maior volume de configuração e maior superfície operacional. Em outras palavras, o \emph{custo de implementação e operação} foi substancialmente maior, enquanto o ganho líquido de desempenho não foi proporcional a esse custo adicional. Ainda assim, essa conclusão não deve ser generalizada: em aplicações maiores (maior volume de domínios, equipes, ciclos de entrega e exigências de escalabilidade), o cenário pode se inverter, pois a capacidade de evoluir serviços de forma independente, escalar seletivamente gargalos e isolar falhas pode compensar a complexidade adicional.
+
+  Do ponto de vista de engenharia, as principais vantagens e desvantagens observadas podem ser sintetizadas da seguinte forma. O monólito tende a oferecer menor complexidade de implantação e depuração, menor custo operacional inicial e menor latência interna (chamadas \emph{in-process}), favorecendo previsibilidade e velocidade de entrega em projetos pequenos e médios. Em contrapartida, pode acumular acoplamento entre módulos ao longo do tempo, dificultar a evolução independente por domínio e exigir maior coordenação quando múltiplas equipes atuam simultaneamente no mesmo artefato. Já microsserviços oferecem isolamento por domínio, independência de deploy e possibilidade de escalabilidade direcionada, mas impõem custos relevantes: integração por rede, versionamento e governança de contratos, observabilidade distribuída, tolerância a falhas, consistência entre bancos/serviços e aumento do esforço de testes end-to-end. Assim, a adoção de microsserviços não é uma escolha automaticamente apropriada; trata-se de uma decisão contingente ao tamanho do sistema, ao contexto organizacional e ao custo total de propriedade (TCO) esperado.
+
+  \subsection{Tabela de decisão arquitetural}
+  A Tabela~\ref{tab:decisao-arquitetural} sintetiza critérios práticos de decisão para apoiar a escolha arquitetural em contextos semelhantes ao desta monografia.
+
+  \begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Matriz de decisão prática entre monólito e microsserviços}
+  \label{tab:decisao-arquitetural}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{|C{0.31\textwidth}|C{0.31\textwidth}|C{0.31\textwidth}|}
+  \hline
+  \textbf{Cenário} & \textbf{Monólito (recomendado quando)} & \textbf{Microsserviços (recomendado quando)} \\ \hline
+  Porte e complexidade do domínio & Escopo pequeno ou médio, com domínio ainda em consolidação. & Domínio grande, com múltiplos contextos de negócio bem delimitados. \\ \hline
+  Equipe e organização & Equipe reduzida, com necessidade de alta velocidade de entrega inicial. & Múltiplas equipes com autonomia por domínio e ciclos independentes de entrega. \\ \hline
+  Escalabilidade & Carga previsível e sem gargalos isolados relevantes. & Necessidade de escalar seletivamente serviços específicos sob alta demanda. \\ \hline
+  Operação e observabilidade & Infraestrutura simples e menor maturidade de plataforma. & Maturidade em operação distribuída (logs, métricas, tracing, SRE/DevOps). \\ \hline
+  Risco e confiabilidade & Prioridade em simplicidade operacional e menor superfície inicial de falhas. & Capacidade de isolar falhas por domínio com governança de contratos e resiliência. \\ \hline
+  Custo total de propriedade (TCO) & Menor custo inicial de implantação e manutenção. & Investimento maior aceitável em troca de flexibilidade e escala de longo prazo. \\ \hline
+  \end{tabularx}
+  \end{table}
+
+  Como trabalhos futuros, recomenda-se (i) executar cenários de carga mais elevada (C1 e acima de 50 VUs) para identificar o ponto em que os microsserviços superam o monólito em throughput e onde o monólito começa a degradar; (ii) realizar análise detalhada de TCO incorporando custos de provisionamento, operação e resposta a incidentes para quantificar o custo-benefício em diferentes escalas de operação; e (iii) avaliar estratégias de otimização de recursos nos microsserviços, como ajuste de \emph{heap} JVM, desativação seletiva de componentes de observabilidade e adoção de imagens GraalVM nativas. Esse conjunto permitiria discutir, com maior precisão, quando o aumento de complexidade inerente a microsserviços é compensado por ganhos de escala, resiliência e velocidade de evolução em aplicações de maior porte.
+  % ===== End inlined conclusão.tex =====
+
+  %---------------------Cronograma de atividades-------------------------
+  \section{Cronograma de atividades}
+  \begin{table}[h!]\centering
+  \begin{tabular}{|p{9.5cm}|c|c|c|c|c|}
+  \hline
+  \textbf{Atividades} & \textbf{Mar} & \textbf{Abr} & \textbf{Mai} & \textbf{Jun} & \textbf{Jul} \\ \hline
+  Levantamento bibliográfico (CE, CMS, arquiteturas) & X & X &  &  &  \\ \hline
+  Protótipo Monólito + CMS acoplado (baseline) &  & X & X &  &  \\ \hline
+  Protótipo Microsserviços/Composable + CMS headless &  &  & X & X &  \\ \hline
+  Testes de carga e falhas (C0--C3) e observabilidade &  &  &  & X &  \\ \hline
+  Estimativa de TCO e análise comparativa &  &  &  & X & X \\ \hline
+  Redação e apresentação &  &  &  &  & X \\ \hline
+  \end{tabular}
+  \caption{Cronograma ajustado para a comparação arquitetural e CMS.}
+  \end{table}
+
+  \clearpage
+  % ===== Inlined bibliography from BCC393.bbl =====
+  \begin{thebibliography}{10}
+
+  \bibitem{Athamakuri2025MicroservicesEcommerce}
+  Swamy Sai Krishna~Kireeti Athamakuri and Jagadeesh Thiruveedula.
+  \newblock Microservices architecture in e-commerce: A comparative analysis of
+    performance, scalability, and maintainability.
+  \newblock {\em International Journal for Research Publication and Seminars},
+    16(2):110--124, April 2025.
+
+  \bibitem{perf2025comparison}
+  A.~Autor and B.~Colaborador.
+  \newblock Performance comparison of monolithic and microservices in high-volume
+    transactions, 2025.
+  \newblock Relato técnico.
+
+  \bibitem{monovsmicro2024survey}
+  C.~Autor and D.~Pesquisador.
+  \newblock Monolithic versus microservice: Uma análise comparativa, 2024.
+  \newblock Artigo de revisão.
+
+  \bibitem{ecommobile2024}
+  E.~Autor and F.~Autora.
+  \newblock e-commerce mobile systems development with enhanced microservice
+    architecture, 2024.
+  \newblock Anais de Conferência.
+
+  \bibitem{vae-gnn-decomposition2023}
+  G.~Autor and H.~Autora.
+  \newblock A case study on monolith to microservices decomposition with
+    vae-based graph neural network, 2023.
+  \newblock Estudo de caso.
+
+  \bibitem{systematicreview2023}
+  I.~Autor and J.~Autora.
+  \newblock Decomposition of monolith applications into microservices
+    architectures: A systematic review, 2023.
+  \newblock Revisão Sistemática.
+
+  \bibitem{migrationmodel2024}
+  K.~Autor and L.~Autora.
+  \newblock Migration from monolith to microservices: Model and practice, 2024.
+  \newblock Relatório técnico.
+
+  \bibitem{menotti:2004c}
+  F.C. Botelho, D.~Menotti, and N.~Ziviani.
+  \newblock A new algorithm for constructing minimal perfect hash functions.
+  \newblock Technical Report TR004/04, Department of Computer Science,
+    Universidade Federal de Minas Gerais, 2004.
+
+  \bibitem{rodrigues2025monografia1}
+  Fernando Martins~Rodrigues da~Silva.
+  \newblock Monografia 1 --- desenvolvimento de uma plataforma e-commerce.
+  \newblock Manuscrito, UFOP, 2025.
+
+  \bibitem{monografia1pdf2025}
+  Fernando Martins~Rodrigues da~Silva.
+  \newblock Monografia 1 (pdf anexado) --- texto-base.
+  \newblock Arquivo PDF anexado, 2025.
+
+  \bibitem{ganga2012trabalho}
+  Gilberto Miller~Dev{\'o}s Ganga.
+  \newblock Trabalho de conclus{\~a}o de curso (tcc) na engenharia de
+    produ{\c{c}}{\~a}o: um guia pr{\'a}tico de conte{\'u}do e forma.
+  \newblock {\em S{\~a}o Paulo: Atlas}, 361, 2012.
+
+  \bibitem{garcia2005integrated}
+  Francisco Garc{\'\i}a-S{\'a}nchez, Rafael Valencia-Garc{\'\i}a, and Rodrigo
+    Mart{\'\i}nez-B{\'e}jar.
+  \newblock An integrated approach for developing e-commerce applications.
+  \newblock {\em Expert Systems with applications}, 28(2):223--235, 2005.
+
+  \bibitem{gerhardt2009metodos}
+  Tatiana~Engel Gerhardt and Denise~Tolfo Silveira.
+  \newblock {\em M{\'e}todos de pesquisa}.
+  \newblock Plageder, 2009.
+
+  \bibitem{gil2002elaborar}
+  Antonio~Carlos Gil.
+  \newblock Como elaborar projetos de pesquisa.
+  \newblock {\em S{\~a}o Paulo}, 5(61):16--17, 2002.
+
+  \bibitem{kampf2016commerce}
+  Guilherme K{\"a}mpf.
+  \newblock E-commerce: estudo sobre o processo de compra dos usu{\'a}rios do rio
+    grande do sul.
+  \newblock {\em Trabalho de Conclus{\~a}o de Curso, Universidade Federal do Rio
+    Grande do Sul}, 2016.
+
+  \bibitem{kim2010empirical}
+  Changsu Kim, Wang Tao, Namchul Shin, and Ki-Soo Kim.
+  \newblock An empirical study of customers’ perceptions of security and trust
+    in e-payment systems.
+  \newblock {\em Electronic commerce research and applications}, 9(1):84--95,
+    2010.
+
+  \bibitem{laurindo2001papel}
+  Fernando Jos{\'e}~Barbin Laurindo, Tamio Shimizu, MM~de Carvalho, and Roque
+    Rabechini~Jr.
+  \newblock O papel da tecnologia da informa{\c{c}}{\~a}o (ti) na estrat{\'e}gia
+    das organiza{\c{c}}{\~o}es.
+  \newblock {\em Gest{\~a}o \& Produ{\c{c}}{\~a}o}, 8(2):160--179, 2001.
+
+  \bibitem{linck2006security}
+  Kathrin Linck, Key Pousttchi, and Dietmar~Georg Wiedemann.
+  \newblock Security issues in mobile payment from o customer viewpoint.
+  \newblock {\em Proceedings of the 14th European Conference on Information
+    Systems}, 2006.
+
+  \bibitem{marconi2003fundamentos}
+  Marina de~Andrade Marconi and Eva~Maria Lakatos.
+  \newblock {\em Fundamentos de metodologia cient{\'\i}fica}.
+  \newblock 5. ed.-S{\~a}o Paulo: Atlas, 2003.
+
+  \bibitem{menotti:2003c}
+  David Menotti.
+  \newblock Segmentação de envelopes postais para a localização do bloco
+    endereço: uma abordagem de seleção de características no espaço
+    \emph{Wavelet}.
+  \newblock Master thesis, {PUCPR} - Pontifical Catholic University of Paran\'a,
+    {PPGIA} - Postgraduate Program in Applied Informatics, May 2003.
+
+  \bibitem{menotti:2008}
+  David Menotti.
+  \newblock {\em Contrast Enhancement in Digital Imaging using Histogram
+    Equalization}.
+  \newblock Phd thesis, {UFMG} - Universidade Federal de Minas Gerais, Brazil,
+    {DCC} - Departamento de Ci\^encia da Computa\c{c}\~ao, April 2008.
+  \newblock http://www.dcc.ufmg.br/pos/cursos/defesas/785D.PDF.
+
+  \bibitem{menotti:2003a}
+  David Menotti, D\'ibio~Leandro Borges, Jacques Facon, and Alceu de~Souza
+    Britto-Jr.
+  \newblock Segmentation of postal envelopes for address block location: an
+    approach based on feature selection in wavelet space.
+  \newblock In {\em ICDAR'2003 {IEEE} International Conference on Document
+    Analysis and Recognition}, pages 699--703, Edinburgh, Scotland, 2003.
+
+  \bibitem{menotti:2007d}
+  David Menotti, Laurent Najman, Jacques Facon, and Arnaldo
+    de~Albuquerque~Araújo.
+  \newblock Multi-histogram equalization methods for contrast enhancement and
+    brightness preserving.
+  \newblock {\em {IEEE} Transaction on Consumer Electronics}, 53(3):1186--1194,
+    August 2007.
+
+  \bibitem{nabi2005secure}
+  Faisal Nabi.
+  \newblock Secure business application logic for e-commerce systems.
+  \newblock {\em Computers \& Security}, 24(3):208--217, 2005.
+
+  \bibitem{qualis}
+  Qualis {C}iência da {C}omputação.
+  \newblock \url{http://qualis.ic.unicamp.br/}, 2005.
+
+  \bibitem{Thalor2024AnalysisMonolithicMicroservices}
+  Meenakshi Thalor, Shivprasad~R. Allur, Veena~Suhas Bhende, and Amrapali Chavan.
+  \newblock Analysis of monolithic and microservices system architectures for an
+    e-commerce web application.
+  \newblock {\em International Journal of Intelligent Systems and Applications in
+    Engineering}, 12(4):2400--2406, 2024.
+
+  \bibitem{tsiakis2005concept}
+  Theodosios Tsiakis and George Sthephanides.
+  \newblock The concept of security and trust in electronic payments.
+  \newblock {\em Computers \& Security}, 24(1):10--15, 2005.
+
+  \bibitem{turban2004tecnologia}
+  Efraim Turban, JAMES~C WETHERBE, and EPHRAIM MCLEAN.
+  \newblock {\em Tecnologia da informa{\c{c}}{\~a}o para gest{\~a}o}.
+  \newblock Bookman, 2004.
+
+  \bibitem{wongtschowski2005segurancca}
+  Arthur WONGTSCHOWSKI.
+  \newblock {\em Seguran{\c{c}}a em aplica{\c{c}}{\~o}es transacionais na
+    internet: o elo mais fraco. 2005, 110f}.
+  \newblock PhD thesis, Disserta{\c{c}}{\~a}o em Engenharia). Escola
+    Polit{\'e}cnica da Universidade de S{\~a}o Paulo, S{\~a}o Paulo, 2005.
+
+  \bibitem{zhu2004complementarity}
+  Kevin Zhu.
+  \newblock The complementarity of information technology infrastructure and
+    e-commerce capability: A resource-based assessment of their business value.
+  \newblock {\em Journal of management information systems}, 21(1):167--202,
+    2004.
+
+  \end{thebibliography}
+
+  % ===== End inlined bibliography =====
+  \end{document}
+

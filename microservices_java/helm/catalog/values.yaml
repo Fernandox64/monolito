@@ -1,0 +1,10 @@
+image:
+  repository: catalog
+  tag: latest
+
+replicaCount: 1
+
+service:
+  port: 8081
+
+env: []

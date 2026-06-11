@@ -1,0 +1,275 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\setlist[itemize]{leftmargin=*, noitemsep, topsep=2pt}
+\captionsetup{font=small}
+
+\sloppy
+
+\title{Comparação Experimental entre Arquiteturas Monolítica e de Microsserviços em uma Plataforma de E-commerce}
+
+\author{Fernando Martins Rodrigues da Silva\inst{1}, Carlos Frederico M. C. Cavalcanti\inst{1}}
+
+\address{Departamento de Computação -- Universidade Federal de Ouro Preto (UFOP)\\
+  Ouro Preto, MG -- Brasil
+  \email{\{fernandox64, carlos.cavalcanti\}@ufop.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The choice between monolithic and microservices architectures directly affects cost, scalability, resilience, and operational complexity in e-commerce platforms. This paper presents an experimental comparison between two e-commerce prototypes: a modular monolith built with Django and a microservices-based solution implemented in Java. Both alternatives are evaluated using load tests (k6) and resource monitoring (docker stats). Under a moderate load scenario (10 virtual users, 60 s), both prototypes operated with zero error rates. The microservices prototype achieved a p95 latency of 18.56 ms and throughput of 47.17 req/s, compared to 53.65 ms and 43.13 req/s for the monolith --- a latency improvement of approximately 2.9$\times$. However, average RAM consumption was 2{,}572 MB for microservices versus 177 MB for the monolith, a factor of 14.5$\times$. The results suggest that, in small to medium-sized contexts, the added complexity and resource cost of microservices may not be justified by modest latency gains alone.
+\end{abstract}
+
+\begin{resumo}
+A escolha entre arquitetura monolítica e microsserviços tem efeito direto sobre o custo, a escalabilidade, a resiliência e a complexidade operacional de uma plataforma de e-commerce. Este artigo apresenta uma comparação experimental entre dois protótipos: um monolito modular em Django e uma solução baseada em microsserviços em Java. Ambos foram submetidos a testes de carga com k6 e monitoramento de recursos via \textit{docker stats}. No cenário de carga moderada (10 VUs, 60 s), ambas as arquiteturas operaram com taxa de erro nula. Os microsserviços apresentaram p95 de 18{,}56 ms e vazão de 47{,}17 req/s, contra 53{,}65 ms e 43{,}13 req/s do monolito --- ganho de latência de aproximadamente 2{,}9$\times$. Em contrapartida, o consumo médio de RAM foi de 2.572 MB nos microsserviços versus 177 MB no monolito (fator 14{,}5$\times$). Os resultados indicam que, em projetos de pequeno e médio porte, a complexidade adicional e o custo de recursos dos microsserviços podem não ser compensados por ganhos modestos de latência.
+
+\noindent\textbf{Palavras-chave:} e-commerce; arquitetura de software; monolito; microsserviços; desempenho; custo; escalabilidade; confiabilidade.
+\end{resumo}
+
+\section{Introdução}
+
+O comércio eletrônico se tornou uma das principais formas de interação entre empresas e consumidores. Além de viabilizar transações pela Internet, plataformas de e-commerce precisam integrar diversas funcionalidades, como catálogo de produtos, autenticação de usuários, gestão de pedidos, pagamentos e segurança. Essa variedade de requisitos torna a escolha da arquitetura de software um fator importante, pois ela influencia diretamente o custo de desenvolvimento, a experiência do usuário e a capacidade de lidar com variações de demanda.
+
+Nesse contexto, duas abordagens são frequentemente comparadas. A arquitetura monolítica concentra todas as funcionalidades em uma única aplicação, geralmente com um banco de dados compartilhado e um processo simples de implantação. Essa estratégia tende a reduzir o custo inicial e a complexidade operacional. No entanto, conforme o sistema cresce, o forte acoplamento entre os módulos pode dificultar a manutenção e a evolução independente de cada parte.
+
+A arquitetura de microsserviços, por outro lado, divide a aplicação em serviços independentes, cada um responsável por um domínio específico do negócio. Isso facilita a autonomia das equipes, a escalabilidade por componente e o isolamento de falhas. Em contrapartida, essa abordagem aumenta a complexidade de comunicação entre serviços, exige maior cuidado com consistência de dados e demanda uma infraestrutura mais sofisticada.
+
+Diante disso, a questão central deste artigo é: em uma plataforma de e-commerce de escopo controlado, os benefícios da arquitetura de microsserviços compensam o aumento de complexidade? Para responder a essa questão, foi conduzido um estudo experimental comparativo com dois protótipos funcionalmente equivalentes, avaliados por meio de métricas de desempenho, confiabilidade e custo operacional.
+
+\section{Motivação e Relação com Projeto em Nível de Sistema}
+
+Este trabalho foi inspirado em uma linha de pesquisa que trata decisões de particionamento de sistemas como decisões de engenharia sujeitas a incertezas e restrições~\cite{albuquerque1999}. Nessa perspectiva, não basta analisar apenas métricas técnicas de desempenho; é preciso considerar também o tempo de desenvolvimento, o tamanho das equipes, os custos envolvidos e os riscos do projeto.
+
+Embora este artigo trate de aplicações web e e-commerce, o mesmo princípio se aplica: a escolha entre monolito e microsserviços não deve ser baseada apenas em desempenho bruto. Fatores como maturidade da equipe, custo de operação, facilidade de monitoramento, riscos de integração e tempo para colocar a solução em produção também devem ser considerados. Por isso, a comparação realizada neste trabalho adota uma visão com múltiplos critérios de avaliação, aproximando a decisão arquitetural de uma decisão de particionamento de sistema.
+
+\section{Objetivos}
+
+O objetivo geral deste trabalho é implementar e comparar dois protótipos de plataforma de e-commerce — um monolítico e outro baseado em microsserviços —, avaliando como a escolha arquitetural afeta o desempenho, a confiabilidade e o custo total de propriedade.
+
+Os objetivos específicos são:
+
+\begin{itemize}
+    \item definir um conjunto mínimo de funcionalidades comuns, incluindo catálogo, pedidos e operações HTTP equivalentes;
+    \item implementar um protótipo monolítico modular em Django;
+    \item implementar um protótipo baseado em microsserviços em Java, com separação por domínios;
+    \item executar testes de carga reprodutíveis com k6;
+    \item comparar latência, vazão, taxa de erro, esforço de implantação e riscos operacionais;
+    \item discutir em quais situações cada abordagem se torna mais adequada.
+\end{itemize}
+
+\section{Arquiteturas Avaliadas}
+
+\subsection{Protótipo Monolítico}
+
+O protótipo monolítico foi desenvolvido em Django, reunindo as principais funcionalidades em uma única aplicação. O banco de dados é compartilhado entre todos os módulos, o que garante integridade referencial entre entidades como produtos, pedidos e itens de pedido. Essa organização simplifica as transações, facilita a depuração e torna a implantação mais direta.
+
+Do ponto de vista da comparação, o monolito serve como linha de base (\textit{baseline}). Ele elimina chamadas remotas entre componentes, centraliza os logs e métricas, e facilita a identificação de falhas durante os testes. Como desvantagem, a evolução independente por domínio é limitada: qualquer mudança nos módulos envolve o mesmo processo de \textit{build} e \textit{deploy}.
+
+\subsection{Protótipo em Microsserviços}
+
+O protótipo em microsserviços foi desenvolvido em Java, com cada serviço responsável por um domínio específico. Nessa abordagem, serviços como catálogo e pedidos possuem seu próprio banco de dados e se comunicam via HTTP. Isso permite que cada componente evolua e escale de forma independente.
+
+Essa organização, no entanto, traz desafios adicionais. A consistência entre entidades não pode ser garantida por chaves estrangeiras diretas no banco de dados — ela passa a depender de mecanismos de integração entre serviços. Além disso, falhas de roteamento, indisponibilidade de serviços e contratos inconsistentes podem comprometer a confiabilidade percebida pelo usuário.
+
+\begin{table}[ht]
+\centering
+\caption{Comparação conceitual entre as arquiteturas avaliadas.}
+\label{tab:comparacao-conceitual}
+\begin{tabular}{p{3cm}p{3cm}p{3cm}}
+\toprule
+\textbf{Aspecto} & \textbf{Monolito} & \textbf{Microsserviços} \\
+\midrule
+Deploy & Único artefato & Múltiplos serviços \\
+Banco de dados & Compartilhado & Separado por domínio \\
+Transações & Locais & Distribuídas \\
+Escalabilidade & Aplicação inteira & Por serviço \\
+Observabilidade & Centralizada & Distribuída \\
+Custo inicial & Menor & Maior \\
+Autonomia de equipes & Limitada & Maior \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Metodologia}
+
+A pesquisa tem caráter aplicado e quali-quantitativo. É aplicada porque envolve a construção de protótipos e a avaliação do seu comportamento em ambiente controlado. É quali-quantitativa porque combina métricas numéricas de desempenho e confiabilidade com uma análise qualitativa de complexidade operacional e adequação arquitetural.
+
+Os dois protótipos foram submetidos a cenários equivalentes de carga. A ferramenta k6 foi utilizada para gerar requisições HTTP, simular usuários virtuais e coletar métricas padronizadas. As principais métricas avaliadas foram:
+
+\begin{itemize}
+    \item \textit{http\_req\_duration}: tempo de duração das requisições HTTP, incluindo média e percentis;
+    \item \textit{http\_reqs}: volume total de requisições e estimativa de vazão;
+    \item \textit{http\_req\_failed}: proporção de requisições com falha;
+    \item \textit{checks}: verificações funcionais, como status HTTP esperado;
+    \item esforço de implantação e configuração dos ambientes.
+\end{itemize}
+
+Para evitar distorções, a comparação considera apenas execuções em que houve tráfego HTTP mensurável. Execuções com \textit{http\_reqs}=0 foram tratadas como inválidas para fins de comparação de desempenho, pois não fornecem dados de latência ou vazão.
+
+\section{Resultados Experimentais}
+
+Os resultados obtidos mostram que a comparação entre as arquiteturas é sensível a decisões de implementação, especialmente ao desenho das APIs. No monolito, a ausência inicial de paginação no endpoint de produtos gerava respostas com até 10.000 itens, elevando artificialmente a latência (p95 de 5,41 s e vazão de 0,18 req/s). Após habilitar paginação de 20 itens, o p95 caiu para 29,14 ms e a vazão subiu para 4,44 req/s --- redução de aproximadamente 186$\times$ no tempo de resposta. Ambos os protótipos adotam o mesmo parâmetro de paginação no cenário C2, eliminando esse viés.
+
+A Tabela~\ref{tab:resultados} resume os resultados dos cenários executados.
+
+\begin{table}[ht]
+\centering
+\caption{Resultados dos cenários k6 executados (valores medidos).}
+\label{tab:resultados}
+\begin{tabular}{p{2.5cm}p{2.8cm}p{1.5cm}p{1.8cm}p{1.4cm}p{1.2cm}}
+\toprule
+\textbf{Cenário} & \textbf{Arquitetura} & \textbf{Config.} & \textbf{Req.} & \textbf{Vazão} & \textbf{p95} \\
+\midrule
+C0 (baseline) & Monolito (paginado) & 1 VU, 5s & 23 & 4,44 req/s & 29,14 ms \\
+C2 (moderado) & Monolito & 10 VUs, 60s & 2.597 & 43,13 req/s & 53,65 ms \\
+C2 (moderado) & Microsserviços & 10 VUs, 60s & 2.839 & 47,17 req/s & 18,56 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No cenário C2 (10 VUs por 60 s), ambas as arquiteturas operaram com \textbf{taxa de erro nula} e 100\% de verificações funcionais bem-sucedidas. Os microsserviços apresentaram p95 de 18,56 ms e vazão de 47,17 req/s, contra 53,65 ms e 43,13 req/s do monolito --- ganho de latência de 2,89$\times$ e de vazão de aproximadamente 9,4\%.
+
+\subsection{Uso de recursos computacionais}
+
+A Tabela~\ref{tab:recursos} apresenta o uso médio e máximo de CPU e RAM coletados via \textit{docker stats} durante o cenário C2.
+
+\begin{table}[ht]
+\centering
+\caption{Uso de recursos no cenário C2 (10 VUs, 60s) --- coletado via \textit{docker stats}.}
+\label{tab:recursos}
+\begin{tabular}{p{3.2cm}p{2.0cm}p{2.6cm}p{2.6cm}}
+\toprule
+\textbf{Métrica} & \textbf{Monolito} & \textbf{Microsserv. (todos)} & \textbf{Microsserv. (negócio*)} \\
+\midrule
+CPU média [\%]  & 96,3  & 154,3   & 150,2 \\
+CPU máxima [\%] & 125,9 & 200,9   & 199,8 \\
+RAM média [MB]  & 176,7 & 2.572,3 & 1.903,0 \\
+RAM máxima [MB] & 180,9 & 2.578,5 & 1.909,3 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+{\footnotesize *Exclui Kafka, Prometheus, Grafana e Jaeger; inclui apenas os serviços de negócio e bancos PostgreSQL.}
+\end{table}
+
+O monolito consumiu apenas 176,7 MB de RAM em média, enquanto os microsserviços demandaram 2.572,3 MB --- fator de 14,5$\times$. Mesmo excluindo os componentes de observabilidade e mensageria, o consumo permanece em 1.903,0 MB (10,8$\times$ superior). O CPU somado dos contêineres também foi maior nos microsserviços (154,3\% versus 96,3\%), reflexo da sobrecarga de múltiplos processos JVM e da pilha de infraestrutura auxiliar.
+
+\subsection{Testes funcionais automatizados}
+
+O protótipo em microsserviços conta com \textbf{6 testes unitários de camada web} (\texttt{@WebMvcTest}), todos passando (0 falhas): 3 no \texttt{catalog-service} (listagem paginada de produtos, busca por texto e listagem de categorias) e 3 no \texttt{order-service} (criação de pedido válido, rejeição de \textit{payload} com itens vazios e listagem de pedidos). Os testes validam os contratos HTTP dos serviços sem dependência de banco de dados ou infraestrutura externa.
+
+\begin{table}[ht]
+\centering
+\caption{Comparação dos resultados obtidos nos testes experimentais.}
+\label{tab:comparacao-resultados}
+\begin{tabular}{p{2.8cm}p{2.6cm}p{1.8cm}p{1.4cm}p{1.4cm}p{1.2cm}}
+\toprule
+\textbf{Cenário} & \textbf{Arquitetura} & \textbf{Config.} & \textbf{Vazão} & \textbf{p95} & \textbf{Erro} \\
+\midrule
+C0 sem paginação & Monolito & 1 VU, 5s & 0,18 req/s & 5,41 s & 0\% \\
+C0 com paginação & Monolito & 1 VU, 5s & 4,44 req/s & 29,14 ms & 0\% \\
+C2 moderado & Monolito & 10 VUs, 60s & 43,13 req/s & 53,65 ms & 0\% \\
+C2 moderado & Microsserviços & 10 VUs, 60s & 47,17 req/s & 18,56 ms & 0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussão}
+
+Os resultados evidenciam um \textit{trade-off} claro entre ganho de latência e custo de recursos. Os microsserviços apresentaram p95 2,89$\times$ menor e vazão 9,4\% superior com taxa de erro nula em ambas as arquiteturas --- indicando que, sob carga moderada, os dois protótipos operam de forma confiável. O ganho de latência dos microsserviços pode ser atribuído à execução paralela entre os serviços de catálogo e pedidos, e ao menor custo por requisição no gateway em comparação com o processamento sequencial do monolito.
+
+No entanto, esse ganho veio acompanhado de custo de recursos substancialmente maior. O consumo de RAM 14,5$\times$ superior nos microsserviços reflete a execução de múltiplos processos JVM e de uma pilha de infraestrutura auxiliar (gateway, Kafka, Prometheus, Grafana e Jaeger). Mesmo considerando apenas os serviços de negócio (catálogo, pedidos, gateway e bancos de dados), o consumo permanece 10,8$\times$ superior ao do monolito. Em produção, esse fator eleva diretamente os custos de infraestrutura ($C_\text{infra}$) do custo total de propriedade.
+
+A complexidade operacional adicional dos microsserviços --- múltiplos pipelines de \textit{build/deploy}, observabilidade distribuída, gestão de contratos entre serviços e consistência eventual entre bancos --- também eleva os componentes de custo de pessoas e de complexidade ($C_\text{people}$, $C_\text{complex}$). Para o porte do protótipo avaliado, esses custos não foram compensados pelo ganho bruto de desempenho.
+
+Esse resultado reforça a ideia de que a decisão arquitetural deve levar em conta as restrições do projeto. Quando o domínio ainda está em definição, a equipe é pequena e a carga é previsível, o monolito modular tende a oferecer melhor custo-benefício. Os microsserviços se tornam mais adequados quando há domínios bem delimitados, múltiplas equipes autônomas, exigência de implantação independente e maturidade de plataforma --- contexto em que a capacidade de escalar seletivamente gargalos e isolar falhas pode compensar a complexidade adicional.
+
+\section{Ameaças à Validade}
+
+Algumas limitações devem ser consideradas ao interpretar os resultados. Primeiro, os protótipos representam um recorte controlado de uma plataforma de e-commerce, e não um sistema comercial completo --- funcionalidades como autenticação real, pagamentos e gestão de estoque não foram incluídas nos cenários de carga. Segundo, os testes foram realizados em infraestrutura local (máquina única com Docker), o que limita a generalização para ambientes de produção em nuvem, onde fatores como latência de rede entre nós, escalonamento automático e \textit{caching} em borda influenciam o comportamento das arquiteturas. Terceiro, os cenários executados cobriram carga moderada (até 10 VUs), sem atingir o ponto de saturação de nenhuma das arquiteturas; cenários de carga elevada seriam necessários para identificar os limites de cada abordagem. Por fim, a ausência de análise formal de cobertura de código e de testes de integração contínua impede a comparação direta da qualidade do código-fonte entre os dois protótipos.
+
+\section{Conclusão}
+
+Este artigo apresentou uma comparação experimental entre as arquiteturas monolítica e de microsserviços em uma plataforma de e-commerce. No cenário C2 (10 VUs, 60 s), ambas as arquiteturas operaram com \textbf{taxa de erro nula} e 100\% de verificações funcionais bem-sucedidas. Os microsserviços apresentaram latência p95 de 18,56 ms e vazão de 47,17 req/s, contra 53,65 ms e 43,13 req/s do monolito --- ganho de latência de \textbf{2,9$\times$} e de vazão de 9,4\%. Em contrapartida, o consumo médio de RAM foi de \textbf{2.572 MB} nos microsserviços versus \textbf{177 MB} no monolito (fator de 14,5$\times$), e o CPU somado foi 60\% superior.
+
+A principal conclusão é que o ganho de latência dos microsserviços, embora mensurável e relevante para aplicações sensíveis ao tempo de resposta, foi acompanhado de custo de recursos e de operação substancialmente maior. Para o porte do protótipo avaliado, esse custo não foi compensado pelo ganho bruto de desempenho. Microsserviços não devem ser adotados apenas por serem uma escolha tecnologicamente moderna: sua viabilidade depende do equilíbrio entre ganhos de escalabilidade e autonomia, de um lado, e o aumento de complexidade, custo e risco operacional, de outro.
+
+Como trabalho futuro, recomenda-se executar cenários de carga elevada (acima de 50 VUs) para identificar o ponto de saturação de cada arquitetura, incorporar métricas de custo operacional em ambiente de nuvem para análise de custo total de propriedade, e avaliar o impacto de otimizações de JVM (como GraalVM Native Image) no consumo de recursos dos microsserviços.
+
+\begin{thebibliography}{99}
+
+\bibitem{turban2004}
+E. Turban, E. McLean e J. Wetherbe.
+\textit{Tecnologia da Informação para Gestão}.
+Bookman, 2004.
+
+\bibitem{zhu2004}
+K. Zhu.
+The complementarity of information technology infrastructure and e-commerce capability: a resource-based assessment of their business value.
+\textit{Journal of Management Information Systems}, 21(1):167--202, 2004.
+
+\bibitem{newman2015}
+S. Newman.
+\textit{Building Microservices}.
+O'Reilly Media, 2015.
+
+\bibitem{richardson2018}
+C. Richardson.
+\textit{Microservices Patterns}.
+Manning, 2018.
+
+\bibitem{fowler2014}
+M. Fowler e J. Lewis.
+Microservices: a definition of this new architectural term.
+Disponível em: \url{https://martinfowler.com/articles/microservices.html}, 2014.
+
+\bibitem{dragoni2017}
+N. Dragoni et al.
+Microservices: yesterday, today, and tomorrow.
+In: \textit{Present and Ulterior Software Engineering}. Springer, 2017.
+
+\bibitem{gil2002}
+A. C. Gil.
+\textit{Como elaborar projetos de pesquisa}.
+Atlas, 2002.
+
+\bibitem{gerhardt2009}
+T. E. Gerhardt e D. T. Silveira.
+\textit{Métodos de Pesquisa}.
+Plageder, 2009.
+
+\bibitem{linck2006}
+K. Linck, K. Pousttchi e D. G. Wiedemann.
+Security issues in mobile payment from a customer viewpoint.
+In: \textit{Proceedings of the 14th European Conference on Information Systems}, 2006.
+
+\bibitem{kim2010}
+C. Kim, W. Tao, N. Shin e K.-S. Kim.
+An empirical study of customers' perceptions of security and trust in e-payment systems.
+\textit{Electronic Commerce Research and Applications}, 9(1):84--95, 2010.
+
+\bibitem{albuquerque1999}
+J. Albuquerque, C. J. N. Coelho Jr., D. C. da Silva Jr., C. F. Cavalcanti e A. O. Fernandes.
+System-level partitioning with uncertainty risk.
+In: \textit{Proceedings of the 7th International Workshop on Hardware/Software Codesign (CODES '99)}, p. 198--202, 1999.
+
+\bibitem{silva2026}
+F. M. R. da Silva.
+\textit{Desenvolvimento de uma plataforma e-commerce: arquiteturas monolíticas vs. microsserviços para e-commerce}.
+Monografia, Universidade Federal de Ouro Preto, 2026.
+
+\end{thebibliography}
+
+\end{document}

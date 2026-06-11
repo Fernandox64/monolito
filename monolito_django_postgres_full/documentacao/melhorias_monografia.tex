@@ -1,0 +1,76 @@
+﻿\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\usepackage{longtable}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\title{Relatorio de Melhorias no Prototipo Monolitico}
+\author{Projeto BCC393 -- Monografia 2}
+\date{11 de abril de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo}
+Este documento registra as tres melhorias solicitadas no prototipo monolitico Django, com foco em aderencia metodologica ao experimento descrito na monografia: contrato HTTP equivalente para o k6, robustez funcional dos endpoints e validacao automatizada por testes.
+
+\section{Resumo das Melhorias Implementadas}
+\begin{longtable}{|p{0.24\textwidth}|p{0.33\textwidth}|p{0.35\textwidth}|}
+\hline
+\textbf{Melhoria} & \textbf{O que foi feito} & \textbf{Impacto esperado} \\
+\hline
+Contrato de teste k6 alinhado ao endpoint de pedidos & Ajuste do payload monolitico no script de carga para usar \texttt{items[].product\_id} e \texttt{items[].qty}, removendo campos nao utilizados pelo serializer atual. & Reduz falsos negativos no \texttt{POST /api/orders/} e melhora a validade dos cenarios C0/C2 na comparacao. \\
+\hline
+Testes automatizados basicos da API & Criacao de testes para: paginacao de \texttt{/api/products/}, formato da resposta com categoria embutida, criacao de pedido com calculo de total e validacao de pedido sem itens. & Garante corretude minima repetivel para os endpoints mais relevantes das metricas de latencia, erro e throughput. \\
+\hline
+Otimizacao de consultas e robustez transacional em pedidos & Inclusao de \texttt{select\_related} no catalogo, separacao serializer de leitura/escrita de pedidos, validacao de itens, busca em lote de produtos e criacao atomica do pedido com \texttt{transaction.atomic}. & Menor risco de N+1 query, menor variabilidade de latencia e maior confiabilidade end-to-end sob carga e falhas parciais. \\
+\hline
+\end{longtable}
+
+\section{Arquivos Alterados}
+\begin{itemize}
+  \item \texttt{loadtest\_k6.js}
+  \item \texttt{app/catalog/api.py}
+  \item \texttt{app/orders/serializers.py}
+  \item \texttt{app/orders/api.py}
+  \item \texttt{app/catalog/tests.py} (novo)
+  \item \texttt{app/orders/tests.py} (novo)
+\end{itemize}
+
+\section{Detalhamento Tecnico}
+\subsection{1) Contrato k6 x API de pedidos}
+No script \texttt{loadtest\_k6.js}, o payload do monolito foi ajustado para refletir o contrato efetivamente consumido pelo backend Django/DRF. O envio passou a usar apenas os campos necessarios ao serializer de escrita do pedido.
+
+\subsection{2) Suite inicial de testes}
+Foram adicionados testes de API com \texttt{APITestCase} cobrindo:
+\begin{itemize}
+  \item Paginacao padrao (20 itens) em \texttt{/api/products/};
+  \item Presenca de categoria serializada no produto;
+  \item Criacao de pedido com persistencia de itens e total correto;
+  \item Rejeicao de pedido sem itens (erro 400).
+\end{itemize}
+
+\subsection{3) Robustez do fluxo de pedidos}
+O fluxo de criacao de pedido foi fortalecido com:
+\begin{itemize}
+  \item Serializer dedicado para leitura e serializer dedicado para escrita;
+  \item Validacao de lista de itens nao vazia;
+  \item Resolucao de produtos em lote (\texttt{in\_bulk}) para evitar consultas repetitivas;
+  \item Persistencia atomica de pedido e itens, com calculo de total no servidor.
+\end{itemize}
+
+\section{Relacao com a Monografia}
+As mudancas reforcam diretamente os pontos centrais metodologicos descritos no PDF:
+\begin{itemize}
+  \item comparabilidade por contrato HTTP equivalente;
+  \item reducao de vies por falha funcional no endpoint de pedidos;
+  \item manutencao de baseline confiavel para confronto de p95, taxa de erro e throughput.
+\end{itemize}
+
+\section{Observacao de Execucao}
+Nesta sessao de desenvolvimento, a execucao local de verificacoes Django nao foi concluida porque o ambiente ativo nao possui todas as dependencias instaladas (por exemplo, \texttt{rest\_framework}). Ainda assim, as alteracoes foram aplicadas de forma consistente ao codigo-fonte e aos testes adicionados.
+
+\end{document}

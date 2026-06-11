@@ -1,0 +1,154 @@
+{
+    "metrics": {
+        "http_req_connecting": {
+            "avg": 0.0031865999229880636,
+            "min": 0,
+            "med": 0,
+            "max": 1.1737,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "vus": {
+            "min": 10,
+            "max": 10,
+            "value": 10
+        },
+        "http_req_duration": {
+            "max": 145.515,
+            "p(90)": 44.724219999999995,
+            "p(95)": 53.65245999999998,
+            "avg": 30.942218213323084,
+            "min": 10.8059,
+            "med": 27.3543,
+            "thresholds": {
+                "p(95)<800": false
+            }
+        },
+        "iteration_duration": {
+            "avg": 231.4623487485557,
+            "min": 211.2447,
+            "med": 227.746,
+            "max": 345.6903,
+            "p(90)": 245.24556,
+            "p(95)": 254.42319999999998
+        },
+        "data_sent": {
+            "count": 270352,
+            "rate": 4490.233969487957
+        },
+        "iterations": {
+            "count": 2597,
+            "rate": 43.13316572009907
+        },
+        "data_received": {
+            "count": 7560359,
+            "rate": 125568.81696204949
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 10.8059,
+            "med": 27.3543,
+            "max": 145.515,
+            "p(90)": 44.724219999999995,
+            "p(95)": 53.65245999999998,
+            "avg": 30.942218213323084
+        },
+        "http_req_blocked": {
+            "min": 0,
+            "med": 0,
+            "max": 10.7151,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.04167562572198691
+        },
+        "http_req_waiting": {
+            "max": 144.9658,
+            "p(90)": 44.489020000000004,
+            "p(95)": 53.65245999999998,
+            "avg": 30.816656141702037,
+            "min": 10.8059,
+            "med": 27.1575
+        },
+        "http_req_tls_handshaking": {
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0
+        },
+        "http_req_sending": {
+            "avg": 0.002031305352329611,
+            "min": 0,
+            "med": 0,
+            "max": 1.0585,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_receiving": {
+            "avg": 0.12353076626877174,
+            "min": 0,
+            "med": 0,
+            "max": 3.2373,
+            "p(90)": 0.54454,
+            "p(95)": 0.55346
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 2597,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 2597,
+            "value": 1
+        },
+        "vus_max": {
+            "value": 10,
+            "min": 10,
+            "max": 10
+        },
+        "http_reqs": {
+            "count": 2597,
+            "rate": 43.13316572009907
+        }
+    },
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "GET products 200": {
+                    "name": "GET products 200",
+                    "path": "::GET products 200",
+                    "id": "8fc0c3fef102f31d1fc2970cc8bc5181",
+                    "passes": 1777,
+                    "fails": 0
+                },
+                "GET categories 200": {
+                    "id": "ed457bedf966c757a4cc75a0957315f3",
+                    "passes": 407,
+                    "fails": 0,
+                    "name": "GET categories 200",
+                    "path": "::GET categories 200"
+                },
+                "GET orders 200": {
+                    "name": "GET orders 200",
+                    "path": "::GET orders 200",
+                    "id": "358d37574b1efd44d4f5365a754cec7a",
+                    "passes": 303,
+                    "fails": 0
+                },
+                "POST order expected status": {
+                    "name": "POST order expected status",
+                    "path": "::POST order expected status",
+                    "id": "f4ebd8c496959cc20b03859d6f2f14e8",
+                    "passes": 110,
+                    "fails": 0
+                }
+            },
+        "name": ""
+    }
+}

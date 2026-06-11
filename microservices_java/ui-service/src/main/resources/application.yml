@@ -1,0 +1,7 @@
+server:
+  port: ${SERVER_PORT:8085}
+app:
+  gateway-base: ${GATEWAY_BASE:http://localhost:8080}
+management:
+  endpoints:
+    web.exposure.include: "*"

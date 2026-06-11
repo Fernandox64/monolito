@@ -1,0 +1,29 @@
+server:
+  port: ${SERVER_PORT:8080}
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: catalog
+          uri: ${CATALOG_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/products/**,/api/categories/**
+        - id: orders
+          uri: ${ORDERS_URI:http://localhost:8082}
+          predicates:
+            - Path=/api/orders/**
+management:
+  endpoints:
+    web.exposure.include: "*"
+  tracing:
+    sampling.probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${MANAGEMENT_OTLP_TRACING_ENDPOINT:http://localhost:4318/v1/traces}
+
+security:
+  disabled: ${SECURITY_DISABLED:true}
+  oauth2:
+    resourceserver:
+      jwt:
+        issuer-uri: ${KEYCLOAK_ISSUER_URI:}

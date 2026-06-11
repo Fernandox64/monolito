@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ui }
+spec:
+  replicas: { .Values.replicaCount }
+  selector: { matchLabels: { app: ui } }
+  template:
+    metadata: { labels: { app: ui } }
+    spec:
+      containers:
+        - name: ui
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports: [ { containerPort: 8085 } ]
+          env:
+            {- range .Values.env }
+            - name: {{ .name }}
+              value: "{{ .value }}"
+            {- end }

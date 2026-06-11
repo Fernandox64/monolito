@@ -1,0 +1,1 @@
+ERD: Category(1) --< Product(N); Order(1) --< OrderItem(N); Product(1) --< OrderItem(N)

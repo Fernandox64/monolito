@@ -1,0 +1,16 @@
+com/example/orders/client/CatalogClient.class
+com/example/orders/OrderServiceApplication.class
+com/example/orders/web/OrderController.class
+com/example/orders/model/Order.class
+com/example/orders/security/SecurityConfig.class
+com/example/orders/events/OrderStatusEvent.class
+com/example/orders/model/OrderItem.class
+com/example/orders/dto/CreateOrderRequest$CreateOrderItem.class
+com/example/orders/events/OrderCreatedEvent$Item.class
+com/example/orders/repo/OrderRepository.class
+com/example/orders/events/OrderCreatedEvent.class
+com/example/orders/dto/ProductDTO.class
+com/example/orders/kafka/KafkaConfig.class
+com/example/orders/dto/CreateOrderRequest.class
+com/example/orders/kafka/OrderStatusListener.class
+com/example/orders/service/OrderService.class

@@ -1,0 +1,13 @@
+/workspace/src/main/java/com/example/catalog/CatalogServiceApplication.java
+/workspace/src/main/java/com/example/catalog/bootstrap/DataSeeder.java
+/workspace/src/main/java/com/example/catalog/events/OrderCreatedEvent.java
+/workspace/src/main/java/com/example/catalog/events/OrderStatusEvent.java
+/workspace/src/main/java/com/example/catalog/kafka/KafkaConfig.java
+/workspace/src/main/java/com/example/catalog/kafka/OrderEventsListener.java
+/workspace/src/main/java/com/example/catalog/model/Category.java
+/workspace/src/main/java/com/example/catalog/model/Product.java
+/workspace/src/main/java/com/example/catalog/repo/CategoryRepository.java
+/workspace/src/main/java/com/example/catalog/repo/ProductRepository.java
+/workspace/src/main/java/com/example/catalog/security/SecurityConfig.java
+/workspace/src/main/java/com/example/catalog/web/CategoryController.java
+/workspace/src/main/java/com/example/catalog/web/ProductController.java

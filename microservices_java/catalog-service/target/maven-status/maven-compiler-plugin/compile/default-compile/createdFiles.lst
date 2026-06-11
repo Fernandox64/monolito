@@ -1,0 +1,14 @@
+com/example/catalog/repo/ProductRepository.class
+com/example/catalog/bootstrap/DataSeeder.class
+com/example/catalog/CatalogServiceApplication.class
+com/example/catalog/events/OrderCreatedEvent$Item.class
+com/example/catalog/events/OrderStatusEvent.class
+com/example/catalog/web/ProductController.class
+com/example/catalog/security/SecurityConfig.class
+com/example/catalog/kafka/KafkaConfig.class
+com/example/catalog/model/Category.class
+com/example/catalog/web/CategoryController.class
+com/example/catalog/kafka/OrderEventsListener.class
+com/example/catalog/events/OrderCreatedEvent.class
+com/example/catalog/repo/CategoryRepository.class
+com/example/catalog/model/Product.class

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Resultados{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ snapshot.title }}</h1>
+    <p class="text-muted mb-0">Atualizado em: {{ snapshot.updated_at|default:"N/D" }}</p>
+  </div>
+  <a class="btn btn-outline-primary btn-sm" href="/api/results/" target="_blank" rel="noopener">Ver JSON</a>
+</div>
+
+{% if snapshot.notes %}
+<div class="alert alert-info" role="alert">
+  <strong>Notas:</strong>
+  <ul class="mb-0 mt-2">
+    {% for note in snapshot.notes %}
+    <li>{{ note }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if snapshot.summary %}
+<div class="row g-3 mb-4">
+  {% for card in snapshot.summary %}
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-muted">{{ card.label }}</h2>
+        <p class="mb-1"><strong>Monólito:</strong> {{ card.monolith|default_if_none:"N/D" }}</p>
+        <p class="mb-0"><strong>Micro:</strong> {{ card.microservices|default_if_none:"N/D" }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% for table in snapshot.tables %}
+<section class="mb-4">
+  <h2 class="h5 mb-3">{{ table.title }}</h2>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Métrica</th>
+          <th>Unidade</th>
+          <th>Monólito</th>
+          <th>Microserviços</th>
+          <th>Observações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in table.rows %}
+        <tr>
+          <td>{{ row.metric }}</td>
+          <td>{{ row.unit }}</td>
+          <td>{{ row.monolith|default_if_none:"N/D" }}</td>
+          <td>{{ row.microservices|default_if_none:"N/D" }}</td>
+          <td>{{ row.notes|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+
+{% if snapshot.runs %}
+<section class="mb-4">
+  <h2 class="h5 mb-3">Histórico de Execuções</h2>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Arquitetura</th>
+          <th>Tipo</th>
+          <th>Data/Hora</th>
+          <th>Status</th>
+          <th>Origem</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in snapshot.runs %}
+        <tr>
+          <td><code>{{ run.id }}</code></td>
+          <td>{{ run.architecture }}</td>
+          <td>{{ run.type }}</td>
+          <td>{{ run.timestamp }}</td>
+          <td>{{ run.status }}</td>
+          <td>{{ run.source }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
